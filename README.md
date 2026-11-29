@@ -14,8 +14,9 @@
 - Standalone-client early Rust core: `client/core/` — lifecycle, RakNet ping/pong and offline open-connection handshake only; no authentication, world renderer, touch UI or Android APK yet.
 - Android prototype build: `.github/workflows/android-apk.yml` (companion only)
 - No native-mod package or native-loader integration workflow remains.
-- Standalone core CI: run #20 passed 19/19 host tests (IPv4/IPv6 codecs, local mock UDP peers, and mismatched-pong timestamp rejection); this is not real-server or Android/device validation. [Run](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [Client status](client/README.md)
+- Standalone core CI: run #20 passed 19/19 host tests (IPv4/IPv6 codecs, local mock UDP peers, and mismatched-pong timestamp rejection); a 20th test now checks rejection of a pong from a different UDP source, awaiting CI verification. This is not real-server or Android/device validation. [Run #20](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [New test commit](https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b) · [Client status](client/README.md)
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
+- [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate
 
 ## Research
 - [Client architecture and feasibility](CLIENT_ARCHITECTURE.md)
