@@ -10,6 +10,7 @@ Independent client source, separate from the companion app.
 - [x] Open Connection Request 1 / Reply 1 and Request 2 / Reply 2 packet codecs
 - [x] UDP transport for ping and two-stage offline RakNet connection exchange
 - [x] CI host tests: 19/19 passed, including IPv4/IPv6 codecs, loopback mock UDP peers, and rejection of a pong with an unmatched timestamp (no real server/device test)
+- [ ] New test rejects a valid-format Pong from a different UDP source address; code commit pushed, CI pending
 - [ ] RakNet reliability layer and retransmission/recovery
 - [ ] Bedrock login/authentication
 - [ ] Packet codecs/version audit
