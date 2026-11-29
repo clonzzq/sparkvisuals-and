@@ -134,3 +134,12 @@ Sources: https://levimc.org/faq/play/android/usage/ ; https://levimc.org/LeviLau
 - No packs/add-ons/mod packages, process hooks, gameplay automation, renderer assets or external code added. No APK built.
 - Report: `PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md`.
 - Sources: https://github.com/bedrock-mc/protocolgen ; https://github.com/EndstoneMC/bedrock-protocol ; https://github.com/dockopslab/bedrockparty-lan-bridge ; https://mojang.github.io/bedrock-protocol-docs/1.26.50/ ; https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835
+
+
+## 2026-11-29 — Droopy clean-room engine scan and UDP source validation
+- Reviewed the current Droopy Client website and indexed changelog. It claims a from-scratch Bedrock engine with render/world/network/UI/input subsystems, custom ClickGUI/HUD editor, touch layout, and native + WebAssembly targets; v1.6.0 is indexed as dated 2026-10-24. Direct page fetch timed out, so claims are not independently verified.
+- Droopy early access is invitation-only with paid plans reportedly forthcoming. No public source repo, explicit license, standalone Android APK, asset sourcing/policy, or exact 1.26.50.4 compatibility was verified. Do not fork, reuse, or reverse engineer; architecture reference only. See DROOPY_CLIENT_ASSESSMENT_2026-11-29.md.
+- Rechecked Xelo-Client (GPL-3.0): README lists launcher-based modules, an in-game mod menu, shader support and options editor; excluded as a launcher/mod route. Rechecked LimerenceMC/client (GPL-3.0), a Selaura fork described as a Bedrock mod; excluded. No code reused.
+- Added ping_rejects_pong_from_unexpected_source to client/core/src/transport.rs, using a local UDP peer and an impostor socket. It asserts the transport rejects a Pong whose source endpoint differs from the configured server. Commit: https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b . Previous CI run #20 (19/19) is confirmed; this new 20th test is pushed but its CI status is not available yet.
+- No Android APK built; no Minecraft integration claimed.
+- Sources: https://droopyclient.net/ ; https://droopyclient.net/engine ; https://droopyclient.net/changelog ; https://github.com/Xelo-Client/Xelo-Client ; https://github.com/LimerenceMC/client
