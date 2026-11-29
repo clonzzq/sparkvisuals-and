@@ -154,6 +154,34 @@ mod tests {
     }
 
     #[test]
+    fn ping_rejects_pong_from_unexpected_source() {
+        let peer = UdpSocket::bind("127.0.0.1:0").unwrap();
+        peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+        let addr = peer.local_addr().unwrap();
+        let transport = RakNetUdp::bind(addr, Duration::from_secs(1)).unwrap();
+        let server = thread::spawn(move || {
+            let mut buf = [0u8; 64];
+            let (_, source) = peer.recv_from(&mut buf).unwrap();
+            let impostor = UdpSocket::bind("127.0.0.1:0").unwrap();
+            let impostor_addr = impostor.local_addr().unwrap();
+            let mut pong = vec![0x1c];
+            pong.extend_from_slice(&77i64.to_be_bytes());
+            pong.extend_from_slice(&900i64.to_be_bytes());
+            pong.extend_from_slice(&MAGIC);
+            pong.extend_from_slice(b"mock-motd");
+            impostor.send_to(&pong, source).unwrap();
+            impostor_addr
+        });
+        let result = transport.ping(77, 88);
+        let impostor_addr = server.join().unwrap();
+        assert!(matches!(
+            result,
+            Err(TransportError::UnexpectedSource { expected, actual })
+                if expected == addr && actual == impostor_addr
+        ));
+    }
+
+    #[test]
     fn request_one_is_transmitted_to_local_peer() {
         let peer = UdpSocket::bind("127.0.0.1:0").unwrap();
         peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
