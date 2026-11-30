@@ -9,7 +9,7 @@ No integrated client APK exists. The current Android APK is a companion prototyp
 - [x] RakNet offline ping/pong packet codecs and UDP ping exchange
 - [x] Offline Open Connection Request 1/Reply 1 and Request 2/Reply 2 codec + UDP exchange
 - [x] Host CI: 19/19 tests pass, including IPv4/IPv6 codec coverage, family-aware UDP bind, loopback mock peer tests, and ping timestamp mismatch rejection (GitHub Actions run #20)
-- [ ] 20th loopback test rejects Pong replies from a different UDP source; committed in main, CI verification pending (run #21 tested the earlier 19-test commit)
+- [x] 20th loopback test rejects Pong replies from a different UDP source; GitHub Actions run #31 passed 20/20 (mock-only; not real-server validation)
 - [ ] Reliability/retransmission, secure transport and login/authentication
 - [ ] Packet registry/version audit, world/chunk state
 - [ ] Renderer, asset policy, Android surface/lifecycle, touch controls
