@@ -9,7 +9,7 @@ No integrated client APK exists. The current Android APK is a companion prototyp
 - [x] RakNet offline ping/pong packet codecs and UDP ping exchange
 - [x] Offline Open Connection Request 1/Reply 1 and Request 2/Reply 2 codec + UDP exchange
 - [x] Host CI: 19/19 tests pass, including IPv4/IPv6 codec coverage, family-aware UDP bind, loopback mock peer tests, and ping timestamp mismatch rejection (GitHub Actions run #20)
-- [ ] Added a 20th loopback test to reject Pong replies from a different UDP source; commit is pushed, CI verification pending
+- [ ] 20th loopback test rejects Pong replies from a different UDP source; committed in main, CI verification pending (run #21 tested the earlier 19-test commit)
 - [ ] Reliability/retransmission, secure transport and login/authentication
 - [ ] Packet registry/version audit, world/chunk state
 - [ ] Renderer, asset policy, Android surface/lifecycle, touch controls
@@ -33,11 +33,14 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [x] Re-check Xelo-Client (GPL-3.0) and LimerenceMC/Selaura (GPL-3.0): launcher/mod or in-process modification route; excluded by constraints.
 - [ ] Verify exact 1.26.50.4 protocol/content compatibility (same protocol number alone is insufficient).
 - [ ] Audit protocolgen notices/source terms before any generated codec reuse; consider an Android NDK proof-of-build for EndstoneMC C++23 packet library only if its dependency/API audit passes.
-- [ ] Determine whether any independently licensed non-Minecraft assets and renderer approach could satisfy the literal no-resource-pack rule; do not proceed under an assumption.
-- [ ] Find a clean-room Android Bedrock client that has no resource-pack dependency, or document that the required combination is not currently feasible.
+- [x] Research a no-pack renderer path: generated original procedural texture atlas/palette inside the app, no Mojang asset download/import; feasibility only, no renderer implemented.
+- [x] Document conditional standalone path: Acacia protocol/world data (MIT; 2193; pre-release) + Bevy Android renderer (cargo-ndk/Gradle) + procedural atlas. It is not a ready client and requires source audit; do not use Acacia's vanilla-cadence mimicry or packet-MITM/inject features.
+- [ ] Verify and implement a supported NetherNet path; Mojang 1.26.50 notes say it is the default transport, so current RakNet-only core is not a join path.
+- [ ] Prove protocol/login/chunk handling on a self-owned server for exact 1.26.50.4; family 2193 alone is not exact hotfix validation.
+- [ ] Android Bevy proof-build and touch UI; no Android APK yet.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
-## If a candidate ever passes
+## Next technical gate\n\nBefore rendering or an Android port, audit an ordinary-client networking library for 2193 + NetherNet, login, and chunk/block-state APIs. Reject any implementation that depends on packet injection, session mimicry, protection bypass, or resource packs. Build a host test client that can log in to a self-owned server, refuse packs, and decode chunks; only then prototype original procedural cube rendering.\n\n## If a candidate ever passes
 - Establish source/license and dependency audit.
 - Confirm Android target and app lifecycle.
 - Build a standalone APK (no launcher overlay or separately imported mod).
