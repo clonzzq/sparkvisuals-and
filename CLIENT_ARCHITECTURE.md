@@ -30,3 +30,17 @@ Official Bedrock Android does not provide a verified public API here for a separ
 
 ## Release gate
 An integrated client milestone requires a standalone APK, exact target-version/device test, and demonstrated rendering/input/network functionality. A companion, external overlay, native loader scaffold, or untested APK is not a client.
+
+
+## Research refresh — 2026-11-30
+
+- **Acacia (MIT)** currently targets 1.26.51/protocol 2193 and provides RakNet/NetherNet, login and world/chunk/block-state APIs. It is pre-release and has no renderer or Android APK. The project also has vanilla-session mimicry and MITM/inject capabilities; SparkVisuals will not use those. Candidate only after a source audit, not adopted.
+- **Bevy Android** has an official `cargo-ndk` + Gradle packaging path. A no-pack renderer could generate an original procedural atlas/palette from block names/state data inside the app; no vanilla pack/asset download. This is feasible in principle but intentionally low-fidelity and not yet built.
+- **bedrock-rs (Apache-2.0)** exposes protocol/network/auth/world/form libraries, but this scan did not confirm exact 2193 or NetherNet support. **bedboo** confirms server-family 2193 and NetherNet but is a headless bot library (LGPL/GPL components), not a renderer or client. Neither is adopted.
+- **Transport:** Mojang's 1.26.50 notes say NetherNet became the default transport. The current Rust core is RakNet-only discovery/offline handshake, so it cannot join the requested version as-is. NetherNet support is the first protocol milestone.
+- **Cinnabar** current nightly is 2026-11-29; official Android docs confirm experimental ARM64 APKs. Target family 1.26.60/protocol 2225, vanilla pack assets required, PolyForm Noncommercial. Still excluded by version/no-pack/license; no device test.
+- Companion code audit: `MainActivity.kt` and `HudOverlayService.kt` use local preferences and manually entered coordinates. Proposed branch removes inert module switches, implements the accent setting and external-HUD refresh interval, and displays waypoint colors. It remains companion-only.
+- Proposed staged path: audited 2193+NetherNet ordinary client connection to a self-owned server → refuse packs → decode chunks/block states → desktop procedural renderer → Android Bevy proof-build → touch controls and built-in waypoints/settings. No injected official-client integration, pack/add-on loading, anti-cheat evasion, or gameplay automation.
+- No exact 1.26.50.4 device/server test, Android build, or standalone APK. Branch CI is pending; no merge/release until verified.
+
+Sources: https://github.com/acacia-rs/acacia ; https://github.com/bevyengine/bevy ; https://docs.rs/crate/bevy/latest/source/examples/README.md ; https://github.com/bedrock-crustaceans/bedrock-rs ; https://github.com/LiteLDev/bedboo ; https://github.com/cinnabar-mc/cinnabar/releases/tag/nightly ; https://github.com/cinnabar-mc/cinnabar/blob/dev/docs/android.md ; https://mojang.github.io/bedrock-protocol-docs/1.26.50/ ; https://learn.microsoft.com/en-us/minecraft/creator/documents/update1.26.50
