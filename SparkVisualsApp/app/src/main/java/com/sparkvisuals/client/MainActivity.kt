@@ -251,7 +251,10 @@ class MainActivity : Activity() {
         row.addView(label(title, 14, fg, false), LinearLayout.LayoutParams(0, -2, 1f))
         val sw = Switch(this).apply { isChecked = enabled; buttonTintList = null }
         row.addView(sw)
-        sw.setOnCheckedChangeListener { _, value ->\n            prefs.edit().putBoolean(key, value).apply()\n            onChanged?.invoke(value)\n        }
+        sw.setOnCheckedChangeListener { _, value ->
+            prefs.edit().putBoolean(key, value).apply()
+            onChanged?.invoke(value)
+        }
         return row
     }
 
@@ -272,7 +275,16 @@ class MainActivity : Activity() {
     private fun label(s: String, size: Int, color: Int, bold: Boolean) = TextView(this).apply { text=s; textSize=size.toFloat(); setTextColor(color); if (bold) typeface=Typeface.DEFAULT_BOLD }
     private fun params(h: Int) = LinearLayout.LayoutParams(-1, h).apply { topMargin=dp(9) }
     private fun dp(v: Int) = (v*resources.displayMetrics.density).toInt()
-    private fun key(s: String) = s.lowercase().replace(" ", "_")\n    private fun waypointColor(name: String): Int = when (name) {\n        "Crimson" -> Color.rgb(218, 35, 52)\n        "Gold" -> Color.rgb(255, 195, 40)\n        "Green" -> Color.rgb(70, 180, 90)\n        "Blue" -> Color.rgb(65, 130, 220)\n        "Purple" -> Color.rgb(170, 90, 220)\n        "White" -> Color.WHITE\n        else -> red\n    }
+    private fun key(s: String) = s.lowercase().replace(" ", "_")
+    private fun waypointColor(name: String): Int = when (name) {
+        "Crimson" -> Color.rgb(218, 35, 52)
+        "Gold" -> Color.rgb(255, 195, 40)
+        "Green" -> Color.rgb(70, 180, 90)
+        "Blue" -> Color.rgb(65, 130, 220)
+        "Purple" -> Color.rgb(170, 90, 220)
+        "White" -> Color.WHITE
+        else -> red
+    }
 
     private fun startHudOverlay() {
         if (!Settings.canDrawOverlays(this)) {
