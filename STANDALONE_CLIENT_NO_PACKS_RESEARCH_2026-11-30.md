@@ -96,7 +96,7 @@ Reviewed the current Kotlin source and Gradle configuration:
 ## Status on 2026-11-30
 
 - No SparkVisuals integrated APK.
-- The 20th UDP source-validation test is in main but still needs a CI run that includes it; run #21 checked an earlier 19-test commit.
+- GitHub Actions run #31 passed 20/20 core tests, including the 20th UDP source-validation test. This is mock/codec coverage, not a real-server or Android test.
 - No local Rust or Gradle toolchain in this container; the branch's Android and core builds must be verified by GitHub Actions before merging.
 - No new release or APK published.
 
