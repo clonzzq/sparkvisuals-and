@@ -119,10 +119,18 @@ class MainActivity : Activity() {
         val x = coordinateInput("X")
         val y = coordinateInput("Y")
         val z = coordinateInput("Z")
+        val markerColors = arrayOf("Crimson", "Gold", "Green", "Blue", "Purple", "White")
+        val markerColorSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_item, markerColors).also {
+                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        }
         content.addView(name, params(dp(52)))
         content.addView(x, params(dp(50)))
         content.addView(y, params(dp(50)))
         content.addView(z, params(dp(50)))
+        content.addView(label("Marker color", 13, fg, true), params(dp(34)))
+        content.addView(markerColorSpinner, params(dp(48)))
         val save = button("SAVE MARKER", red, fg)
         content.addView(save, params(dp(54)))
         save.setOnClickListener {
@@ -134,7 +142,8 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Enter a name and numeric X/Y/Z coordinates.", Toast.LENGTH_SHORT).show()
             } else {
                 val arr = loadMarkers()
-                arr.put(JSONObject().put("name", n).put("x", xv).put("y", yv).put("z", zv).put("color", "Crimson").put("enabled", true))
+                arr.put(JSONObject().put("name", n).put("x", xv).put("y", yv).put("z", zv)
+                    .put("color", markerColors[markerColorSpinner.selectedItemPosition]).put("enabled", true))
                 prefs.edit().putString("markers_json", arr.toString()).apply()
                 showMarkers()
             }
