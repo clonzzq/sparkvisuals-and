@@ -8,6 +8,9 @@ import android.graphics.Typeface
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -22,11 +25,13 @@ class HudOverlayService : Service() {
     private var hudView: LinearLayout? = null
     private lateinit var layoutParams: WindowManager.LayoutParams
     private lateinit var info: TextView
+    private var titleView: TextView? = null
+    private var closeView: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
     private val refreshTask = object : Runnable {
         override fun run() {
             updateHudText()
-            handler.postDelayed(this, 2000L)
+            handler.postDelayed(this, refreshIntervalMs())
         }
     }
 
@@ -35,7 +40,7 @@ class HudOverlayService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         showHud()
         updateHudText()
-        handler.postDelayed(refreshTask, 2000L)
+        handler.postDelayed(refreshTask, refreshIntervalMs())
     }
 
     private fun showHud() {
@@ -48,7 +53,7 @@ class HudOverlayService : Service() {
         val title = TextView(this).apply {
             text = "SPARKVISUALS • EXTERNAL HUD"
             textSize = 12f
-            setTextColor(Color.rgb(235, 45, 62))
+            setTextColor(accentColor())
             typeface = Typeface.DEFAULT_BOLD
         }
         info = TextView(this).apply {
@@ -59,12 +64,14 @@ class HudOverlayService : Service() {
         val close = TextView(this).apply {
             text = "×  CLOSE HUD"
             textSize = 10f
-            setTextColor(Color.rgb(255, 100, 110))
+            setTextColor(accentColor())
             setPadding(0, (6*density).toInt(), 0, 0)
             setOnClickListener { stopSelf() }
         }
+        titleView = title
         root.addView(title)
         root.addView(info)
+        closeView = close
         root.addView(close)
         layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -115,6 +122,7 @@ class HudOverlayService : Service() {
         } else {
             "Coords: enter X/Y/Z in SparkVisuals → Markers"
         }
+        var nearestColor: Int? = null
         val nearest = if (cx != null && cz != null) {
             try {
                 val markers = JSONArray(prefs.getString("markers_json", "[]"))
@@ -130,6 +138,7 @@ class HudOverlayService : Service() {
                     if (distance < nearestDistance) {
                         nearestDistance = distance
                         nearestName = marker.optString("name", "Waypoint")
+                        nearestColor = waypointColor(marker.optString("color", "Crimson"))
                     }
                 }
                 if (nearestName != null) {
@@ -139,7 +148,38 @@ class HudOverlayService : Service() {
                 "Nearest: marker data unavailable"
             }
         } else "Nearest waypoint: save current X/Z first"
-        info.text = "$coords\n$nearest\nManual data • external to Minecraft"
+
+        val fullText = "$coords\n$nearest\nManual data • external to Minecraft"
+        val styled = SpannableString(fullText)
+        nearestColor?.let { color ->
+            val start = coords.length + 1
+            val end = start + nearest.length
+            if (start >= 0 && end <= styled.length) {
+                styled.setSpan(ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        info.text = styled
+        val accent = accentColor(prefs)
+        titleView?.setTextColor(accent)
+        closeView?.setTextColor(accent)
+    }
+
+    private fun refreshIntervalMs(): Long {
+        val prefs = getSharedPreferences("sparkvisuals", MODE_PRIVATE)
+        return prefs.getInt("overlay_refresh_ms", 2000).toLong().coerceIn(1000L, 5000L)
+    }
+
+    private fun accentColor(prefs: android.content.SharedPreferences = getSharedPreferences("sparkvisuals", MODE_PRIVATE)): Int =
+        if (prefs.getBoolean("pref_theme", true)) Color.rgb(218, 35, 52) else Color.rgb(48, 155, 190)
+
+    private fun waypointColor(name: String): Int = when (name) {
+        "Crimson" -> Color.rgb(218, 35, 52)
+        "Gold" -> Color.rgb(255, 195, 40)
+        "Green" -> Color.rgb(70, 180, 90)
+        "Blue" -> Color.rgb(65, 130, 220)
+        "Purple" -> Color.rgb(170, 90, 220)
+        "White" -> Color.WHITE
+        else -> Color.WHITE
     }
 
     override fun onDestroy() {
