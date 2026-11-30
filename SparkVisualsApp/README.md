@@ -3,18 +3,18 @@
 A standalone Android companion app for Minecraft Bedrock. This repository is actively used for the prototype; APKs are built by GitHub Actions.
 
 ## Current functionality
-- Dark crimson dashboard and settings.
+- Dark dashboard with a real crimson/cyan accent preference.
 - Launch the official installed Minecraft Bedrock app.
-- HUD preference toggles saved on device (configuration flags only).
-- Waypoints: add/edit/delete, choose color, toggle enabled, store X/Y/Z locally.
+- No in-game module switches: the companion explicitly shows that game integration is unavailable.
+- Waypoints: add/edit/delete, choose color, toggle enabled, store X/Y/Z locally; colors are visible in marker labels and the nearest-waypoint line.
 - Enter a current position manually and calculate horizontal X/Z distance to saved waypoints.
-- Android floating overlay: draggable panel shows manually entered coordinates and distance to the nearest enabled waypoint.
+- Android floating overlay: draggable panel shows manually entered coordinates and distance to the nearest enabled waypoint; refresh interval is configurable (1/2/5 seconds).
 - Android 13 (API 33)+.
 
 ## Build
 Open [GitHub Actions](https://github.com/clonzzq/sparkvisuals-and/actions), run or wait for **Build SparkVisuals Android prototype**, then download the APK artifact. The workflow runs `gradle clean assembleDebug` in `SparkVisualsApp` and verifies the APK exists before uploading.
 
 ## Important integration note
-This is an external companion and system overlay, not an integrated in-game client. It does not read Minecraft memory, game state, or live coordinates. HUD toggles are saved preferences and are not rendered inside Minecraft. No injection, hooking, patching, or game-process modification is used.
+This is an external companion and system overlay, not an integrated in-game client. It does not read Minecraft memory, game state, or live coordinates. The module page intentionally has no in-game switches; theme accent and external-HUD refresh interval are real companion settings. No injection, hooking, patching, or game-process modification is used.
 
 Target game version noted in research: Bedrock Android 1.26.50.4; exact compatibility/integration is not claimed.
