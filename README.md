@@ -6,7 +6,7 @@
 ## Honest status
 - `SparkVisualsApp/` is a companion prototype. It launches the official Minecraft app, stores personal waypoints locally, and offers an external Android overlay with manually entered coordinates and nearest-waypoint distance.
 - The companion has no in-game module switches. Theme accent and external-HUD refresh interval are real local settings; marker colors now affect the marker label and nearest-waypoint line. It still does not render inside Minecraft or read game state.
-- **No integrated SparkVisuals client APK exists.** The previous in-process native-mod scaffold and its package/test workflow were removed on 2026-11-25 because they violated the project constraints and were not a standalone client.
+- **No integrated SparkVisuals client APK exists.** The companion PR Android run #26 successfully compiled and uploaded the debug artifact (release job skipped); no device runtime test. The previous in-process native-mod scaffold and its package/test workflow were removed on 2026-11-25 because they violated the project constraints and were not a standalone client.
 - No feature is represented as working in-game without exact-version/device proof.
 
 ## Repository
