@@ -37,7 +37,7 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [x] Document conditional standalone path: Acacia protocol/world data (MIT; 2193; pre-release) + Bevy Android renderer (cargo-ndk/Gradle) + procedural atlas. It is not a ready client and requires source audit; do not use Acacia's vanilla-cadence mimicry or packet-MITM/inject features.
 - [ ] Verify and implement a supported NetherNet path; Mojang 1.26.50 notes say it is the default transport, so current RakNet-only core is not a join path.
 - [ ] Prove protocol/login/chunk handling on a self-owned server for exact 1.26.50.4; family 2193 alone is not exact hotfix validation.
-- [x] Companion PR build: Android run #26 compiled `SparkVisualsApp` and uploaded a debug artifact; release job skipped. This is not a standalone client.
+- [x] Companion PR #4 merged (commit `91a4addfa5a110ee9b3705413434107e4fe67f54`); Android run #30 compiled `SparkVisualsApp` and uploaded a debug artifact; release job skipped. This is not a standalone client.
 - [ ] Android Bevy proof-build and touch UI for the standalone client.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
