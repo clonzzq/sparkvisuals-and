@@ -16,7 +16,8 @@
 - No native-mod package or native-loader integration workflow remains.
 - Standalone core CI: run #20 passed 19/19 host tests (IPv4/IPv6 codecs, local mock UDP peers, and mismatched-pong timestamp rejection); the 20th UDP source-validation test is committed on main but not yet CI-verified. Run #21 tested the earlier 19-test commit. This is not real-server or Android/device validation. [Run #20](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [Source-test commit](https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b) · [Client status](client/README.md)
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
-- [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate\n- [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; notes NetherNet requirement and excludes mimicry/packet injection
+- [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate
+- [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; notes NetherNet requirement and excludes mimicry/packet injection
 
 ## Research
 - [Client architecture and feasibility](CLIENT_ARCHITECTURE.md)
