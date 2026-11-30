@@ -99,3 +99,21 @@ Reviewed the current Kotlin source and Gradle configuration:
 - The 20th UDP source-validation test is in main but still needs a CI run that includes it; run #21 checked an earlier 19-test commit.
 - No local Rust or Gradle toolchain in this container; the branch's Android and core builds must be verified by GitHub Actions before merging.
 - No new release or APK published.
+
+
+## Additional NetherNet transport scan
+
+### node-nethernet (MIT) — client and server, Node.js only
+- https://github.com/PrismarineJS/node-nethernet
+- Current README requires Node.js 24+; the API exposes a NetherNet `Client`, direct HTTP signaling, WebRTC (Werift default), and client identity signing. Authentication is intentionally external; the caller must supply the token/private key.
+- It is not a Bedrock packet/game library and no Android/embedded Node runtime path is documented. Potential transport reference only; no code reuse or Android integration.
+
+### MCBRS-NetherNet (MIT) — server-side only
+- https://github.com/MCB-RS/MCBRS-NetherNet
+- Rust + webrtc-rs, signaling/framing/identity, but README explicitly says it is server-side and does not implement Bedrock packets, world data, blocks, entities, or collisions. Tests use a fake client; it has not yet been tested with the real Minecraft client. Not suitable as SparkVisuals' client transport.
+
+### Helix NetherNet (PolyForm Noncommercial) — server-side only
+- https://github.com/helix-bedrock/nethernet
+- Go implementation of NetherNet for server listeners/dialers; development status and noncommercial license. Not a client library or Android renderer. Excluded from adoption.
+
+Conclusion: these projects help map NetherNet framing/signaling but don't provide a verified Android client transport. Acacia remains the only scanned Rust Bedrock client/world toolkit advertising protocol 2193 and both transports; its source audit and no-mimicry scope gate remain mandatory.
