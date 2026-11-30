@@ -98,7 +98,7 @@ Reviewed the current Kotlin source and Gradle configuration:
 - No SparkVisuals integrated APK.
 - GitHub Actions run #31 passed 20/20 core tests, including the 20th UDP source-validation test. This is mock/codec coverage, not a real-server or Android test.
 - GitHub Actions run #31 passed 20/20 core tests; Android PR run #26 passed `gradle clean assembleDebug`, APK checksum and artifact upload. The release job was skipped. No local Rust/Gradle toolchain and no device runtime test. Earlier branch push runs before the release guard cannot be enumerated; status is unknown.
-- No new release or APK published.
+- PR Android run #26 uploaded a companion debug artifact; its release job was skipped. Earlier branch push runs before the release guard cannot be enumerated, so their release status is unknown.
 
 
 ## Additional NetherNet transport scan
