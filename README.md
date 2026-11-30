@@ -5,18 +5,19 @@
 
 ## Honest status
 - `SparkVisualsApp/` is a companion prototype. It launches the official Minecraft app, stores personal waypoints locally, and offers an external Android overlay with manually entered coordinates and nearest-waypoint distance.
-- HUD/module switches are saved preferences only; they do not render inside Minecraft or read game state.
-- **No integrated SparkVisuals client APK exists.** The previous in-process native-mod scaffold and its package/test workflow were removed on 2026-11-25 because they violated the project constraints and were not a standalone client.
+- The companion has no in-game module switches. Theme accent and external-HUD refresh interval are real local settings; marker colors now affect the marker label and nearest-waypoint line. It still does not render inside Minecraft or read game state.
+- **No integrated SparkVisuals client APK exists.** The companion PR Android run #26 successfully compiled and uploaded the debug artifact (release job skipped); no device runtime test. The previous in-process native-mod scaffold and its package/test workflow were removed on 2026-11-25 because they violated the project constraints and were not a standalone client.
 - No feature is represented as working in-game without exact-version/device proof.
 
 ## Repository
 - Companion prototype: `SparkVisualsApp/`
-- Standalone-client early Rust core: `client/core/` — lifecycle, RakNet ping/pong and offline open-connection handshake only; no authentication, world renderer, touch UI or Android APK yet.
+- Standalone-client early Rust core: `client/core/` — lifecycle, RakNet ping/pong and offline open-connection handshake only; no authentication, world renderer, touch UI or Android APK. The 1.26.50 transport finding (NetherNet default) means this is not a join path yet.
 - Android prototype build: `.github/workflows/android-apk.yml` (companion only)
 - No native-mod package or native-loader integration workflow remains.
-- Standalone core CI: run #20 passed 19/19 host tests (IPv4/IPv6 codecs, local mock UDP peers, and mismatched-pong timestamp rejection); a 20th test now checks rejection of a pong from a different UDP source, awaiting CI verification. This is not real-server or Android/device validation. [Run #20](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [New test commit](https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b) · [Client status](client/README.md)
+- Standalone core CI: run #31 passed 20/20 host tests, including the UDP source-validation test (IPv4/IPv6 codecs, local mock peers, and timestamp/source rejection). Run #20/#21 tested the earlier 19-test state. This is not real-server or Android/device validation. [Run #20](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [Source-test commit](https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b) · [Client status](client/README.md)
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
 - [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate
+- [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; notes NetherNet requirement and excludes mimicry/packet injection
 
 ## Research
 - [Client architecture and feasibility](CLIENT_ARCHITECTURE.md)

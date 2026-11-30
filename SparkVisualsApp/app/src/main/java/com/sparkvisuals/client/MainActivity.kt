@@ -16,7 +16,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
     private val bg = Color.rgb(10, 10, 12)
     private val panel = Color.rgb(25, 25, 29)
-    private val red = Color.rgb(218, 35, 52)
+    private val red: Int get() = if (prefs.getBoolean("pref_theme", true)) Color.rgb(218, 35, 52) else Color.rgb(48, 155, 190)
     private val fg = Color.rgb(245, 245, 247)
     private val dim = Color.rgb(155, 155, 163)
     private val prefs by lazy { getSharedPreferences("sparkvisuals", MODE_PRIVATE) }
@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         content.addView(hudStart, params(dp(56)))
         hudStart.setOnClickListener { startHudOverlay() }
         content.addView(section("CLIENT"))
-        content.addView(navCard("Visual modules", "HUD preferences and visual settings") { showModules() })
+        content.addView(navCard("Visual modules", "No in-game module controls in companion") { showModules() })
         content.addView(navCard("Markers", "Saved waypoints and manually entered position") { showMarkers() })
         content.addView(navCard("Settings", "Client theme and local preferences") { showSettings() })
         content.addView(section("STATUS"))
@@ -60,18 +60,18 @@ class MainActivity : Activity() {
     }
 
     private fun showModules() {
-        val root = base("Visuals", "Local preferences — not yet rendered in-game")
+        val root = base("Modules", "No in-game module controls in companion")
         content.addView(navCard("← Back", "Return to dashboard") { showHome() })
-        content.addView(section("HUD ELEMENT PREFERENCES"))
-        listOf(
-            "FPS counter" to true, "CPS counter" to false, "Coordinates" to true,
-            "Potion effects" to true, "Armor display" to true, "Cooldown display" to false,
-            "Custom crosshair" to false, "Zoom preference" to false, "HUD layout editor" to false
-        ).forEach { (name, default) ->
-            content.addView(toggle(name, default, "pref_module_"+key(name)))
-        }
-        content.addView(section("DISCLAIMER"))
-        content.addView(label("These are saved configuration flags. They currently do not change Minecraft's screen.", 13, dim, false))
+        content.addView(panel(
+            "UNAVAILABLE",
+            "In-game modules",
+            "This companion does not read Minecraft state or draw inside the game. Module switches are intentionally absent rather than pretending they work."
+        ))
+        content.addView(panel(
+            "AVAILABLE",
+            "Manual waypoint HUD",
+            "The external overlay uses coordinates entered in this app and calculates nearest enabled waypoint distance."
+        ))
         setContentView(root)
     }
 
@@ -79,10 +79,33 @@ class MainActivity : Activity() {
         val root = base("Settings", "Saved locally on this device")
         content.addView(navCard("← Back", "Return to dashboard") { showHome() })
         content.addView(section("PREFERENCES"))
-        content.addView(toggle("Crimson theme", true, "pref_theme"))
-        content.addView(toggle("Show integration status", true, "pref_status"))
+        content.addView(toggle("Crimson accent", true, "pref_theme") { showSettings() })
+        content.addView(label("Accent color affects only this companion and the external HUD.", 12, dim, false))
+
+        content.addView(section("EXTERNAL HUD"))
+        content.addView(label("Refresh interval", 13, fg, true))
+        val refreshOptions = listOf(1000, 2000, 5000)
+        val refreshLabels = arrayOf("1 second", "2 seconds", "5 seconds")
+        val refreshSpinner = Spinner(this)
+        val refreshAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, refreshLabels)
+        refreshAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        refreshSpinner.adapter = refreshAdapter
+        val currentRefresh = prefs.getInt("overlay_refresh_ms", 2000)
+        val selectedRefresh = refreshOptions.indexOf(currentRefresh).takeIf { it >= 0 } ?: 1
+        refreshSpinner.setSelection(selectedRefresh)
+        refreshSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.edit().putInt("overlay_refresh_ms", refreshOptions[position]).apply()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        content.addView(refreshSpinner, params(dp(52)))
+        content.addView(label("This controls how often the external HUD refreshes its manual data.", 12, dim, false))
+
+        content.addView(section("INTEGRATION STATUS"))
+        content.addView(panel("COMPANION ONLY", "No live game connection", "SparkVisuals does not read Minecraft memory, coordinates, FPS, entities or game state."))
         content.addView(section("APP INFO"))
-        content.addView(panel("VERSION", "0.1.0 prototype", "Standalone Android app • Kotlin"))
+        content.addView(panel("VERSION", "0.2.0 prototype", "Standalone Android app • Kotlin"))
         content.addView(panel("GAME", "Minecraft Bedrock", "Launches the official installed game by package name"))
         setContentView(root)
     }
@@ -153,7 +176,7 @@ class MainActivity : Activity() {
             } else "Distance: save your current X/Z above"
             val state = if (item.optBoolean("enabled", true)) "Enabled in companion list" else "Disabled in companion list"
             val colorName = item.optString("color", "Crimson")
-            val entry = panel("WAYPOINT • $colorName", item.optString("name"), "X ${item.optDouble("x")}   Y ${item.optDouble("y")}   Z ${item.optDouble("z")}\n$state\n$distText")
+            val entry = panel("WAYPOINT • $colorName", item.optString("name"), "X ${item.optDouble("x")}   Y ${item.optDouble("y")}   Z ${item.optDouble("z")}\n$state\n$distText", waypointColor(colorName))
             content.addView(entry, params(dp(86)))
             val edit = button("EDIT WAYPOINT", Color.rgb(45, 35, 38), fg)
             content.addView(edit, params(dp(42)))
@@ -186,7 +209,7 @@ class MainActivity : Activity() {
         var selectedColor = marker.optString("color", "Crimson")
         val colorGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         colors.forEach { color ->
-            val radio = RadioButton(this).apply { text = color; setTextColor(fg); isChecked = color == selectedColor }
+            val radio = RadioButton(this).apply { text = color; setTextColor(waypointColor(color)); isChecked = color == selectedColor }
             radio.setOnClickListener { selectedColor = color }
             colorGroup.addView(radio)
         }
@@ -222,13 +245,16 @@ class MainActivity : Activity() {
     private fun loadMarkers(): JSONArray = try { JSONArray(prefs.getString("markers_json", "[]")) } catch (_: Exception) { JSONArray() }
     private fun coordinateInput(axis: String) = EditText(this).apply { hint = "$axis coordinate"; inputType = 12290; setTextColor(fg); setHintTextColor(dim); setSingleLine(); setBackgroundColor(panel) }
 
-    private fun toggle(title: String, default: Boolean, key: String): View {
+    private fun toggle(title: String, default: Boolean, key: String, onChanged: ((Boolean) -> Unit)? = null): View {
         val enabled = prefs.getBoolean(key, default)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(13), dp(13), dp(13)); setBackgroundColor(panel) }
         row.addView(label(title, 14, fg, false), LinearLayout.LayoutParams(0, -2, 1f))
         val sw = Switch(this).apply { isChecked = enabled; buttonTintList = null }
         row.addView(sw)
-        sw.setOnCheckedChangeListener { _, value -> prefs.edit().putBoolean(key, value).apply() }
+        sw.setOnCheckedChangeListener { _, value ->
+            prefs.edit().putBoolean(key, value).apply()
+            onChanged?.invoke(value)
+        }
         return row
     }
 
@@ -237,9 +263,9 @@ class MainActivity : Activity() {
         v.setOnClickListener { action() }
         return v
     }
-    private fun panel(tag: String, title: String, subtitle: String): View {
+    private fun panel(tag: String, title: String, subtitle: String, tagColor: Int = red): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(13), dp(15), dp(13)); setBackgroundColor(panel) }
-        box.addView(label(tag, 10, red, true))
+        box.addView(label(tag, 10, tagColor, true))
         box.addView(label(title, 18, fg, true).apply { setPadding(0, dp(5), 0, dp(4)) })
         box.addView(label(subtitle, 12, dim, false))
         return box
@@ -250,6 +276,15 @@ class MainActivity : Activity() {
     private fun params(h: Int) = LinearLayout.LayoutParams(-1, h).apply { topMargin=dp(9) }
     private fun dp(v: Int) = (v*resources.displayMetrics.density).toInt()
     private fun key(s: String) = s.lowercase().replace(" ", "_")
+    private fun waypointColor(name: String): Int = when (name) {
+        "Crimson" -> Color.rgb(218, 35, 52)
+        "Gold" -> Color.rgb(255, 195, 40)
+        "Green" -> Color.rgb(70, 180, 90)
+        "Blue" -> Color.rgb(65, 130, 220)
+        "Purple" -> Color.rgb(170, 90, 220)
+        "White" -> Color.WHITE
+        else -> red
+    }
 
     private fun startHudOverlay() {
         if (!Settings.canDrawOverlays(this)) {

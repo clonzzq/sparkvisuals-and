@@ -56,3 +56,12 @@ Source: https://mojang.github.io/bedrock-protocol-docs/changelog/ (stable 1.26.6
 - Current personal-mod docs explicitly describe sandboxed WASM grants for HUD/presentation/world drawing and local-world observations. These are separate imported mod components, not Minecraft resource/behavior packs; still excluded by the user's no-mod-package constraint. Integrating features into a client fork would instead produce a distinct game client, not modify the official Mojang app.
 - Hard blockers unchanged: experimental Android/Vulkan path, no physical-device acceptance, incompatible protocol family, first-run Mojang resource-pack assets (strictly prohibited), and PolyForm Noncommercial 1.0.0 license.
 - Source links: https://github.com/cinnabar-mc/cinnabar/releases/tag/nightly ; https://github.com/cinnabar-mc/cinnabar/blob/dev/assets/bedrock-target.json ; https://github.com/cinnabar-mc/cinnabar/blob/dev/docs/android.md ; https://cinnabar.gg/docs/modding/ ; https://cinnabar.gg/docs/modding/reference/presentation ; https://cinnabar.gg/docs/modding/guides/camera-and-rendering
+
+
+## Status refresh — 2026-11-30
+
+- The official release page lists **Nightly 2026-11-29**, commit `9c6f99655`. The current Android documentation confirms tagged Beta and nightly releases include `Cinnabar-arm64-v8a.apk` and checksum in `SHA256SUMS.txt`; Android remains experimental (ARM64, Android 8+, Vulkan). Release assets prove package publication, not a SparkVisuals device test. The asset-list loader did not expose the current nightly APK size/hash in this check.
+- Current target family remains **Bedrock 1.26.60 / protocol 2225**, while SparkVisuals targets 1.26.50.4 / protocol family 2193. The exact current target-manifest patch was not fetched in this refresh; don't claim it was reverified.
+- The first-launch requirement to download Mojang's sample vanilla resource pack is confirmed in the current README/release notes and Android docs. Strict no-pack policy disqualifies this candidate even though an experimental Android APK exists.
+- License remains PolyForm Noncommercial 1.0.0. No code, assets, modules, APK or runtime were copied or tested.
+- Sources: https://github.com/cinnabar-mc/cinnabar/releases/tag/nightly ; https://github.com/cinnabar-mc/cinnabar/blob/dev/docs/android.md ; https://github.com/cinnabar-mc/cinnabar/blob/dev/README.md ; https://mojang.github.io/bedrock-protocol-docs/changelog/

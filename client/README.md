@@ -10,7 +10,7 @@ Independent client source, separate from the companion app.
 - [x] Open Connection Request 1 / Reply 1 and Request 2 / Reply 2 packet codecs
 - [x] UDP transport for ping and two-stage offline RakNet connection exchange
 - [x] CI host tests: 19/19 passed, including IPv4/IPv6 codecs, loopback mock UDP peers, and rejection of a pong with an unmatched timestamp (no real server/device test)
-- [ ] New test rejects a valid-format Pong from a different UDP source address; code commit pushed, CI pending
+- [x] 20th test rejects a valid-format Pong from a different UDP source address; GitHub Actions run #31 passed 20/20 host tests
 - [ ] RakNet reliability layer and retransmission/recovery
 - [ ] Bedrock login/authentication
 - [ ] Packet codecs/version audit
@@ -20,10 +20,12 @@ Independent client source, separate from the companion app.
 - [ ] APK build and real server/device test
 
 ## Current limitation
-Handshake source and local mock tests are implemented. GitHub Actions run #20 passed 19/19 host tests, including IPv4/IPv6 codec checks, family-aware socket binding, mock two-stage RakNet exchange, and mismatched-pong timestamp rejection; this is not validation against a real server. The client is not playable. Secure RakNet is explicitly rejected; reliability, login/authentication, world decoding, rendering, touch controls, Android packaging and APK are still missing. No packs, add-ons, imported mods, process modification, or injection. Exact hotfix protocol compatibility and renderer asset sourcing remain unverified.
+Handshake source and local mock tests are implemented. GitHub Actions run #20 passed 19/19 host tests, including IPv4/IPv6 codec checks, family-aware socket binding, mock two-stage RakNet exchange, and mismatched-pong timestamp rejection; run #21 also checked an earlier 19-test commit. Run #31 passed all 20 host tests, including the source-address rejection test. These are local mock/codec tests, not validation against a real server or device. This is not validation against a real server. The client is not playable. Secure RakNet is explicitly rejected; reliability, login/authentication, world decoding, rendering, touch controls, Android packaging and APK are missing. Mojang's 1.26.50 notes say NetherNet became the default transport, so the current RakNet-only core is not a join path for the requested version. No packs, add-ons, imported mods, process modification, or injection. Exact hotfix compatibility and renderer asset sourcing remain unverified.
 
 CI result: https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835
 
 Ping replies are accepted only when the echoed timestamp matches the request. This is mock-tested, not real-server validation.
 
 New protocol tooling research: [Protocol 2193 report](../PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md).
+
+No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md).
