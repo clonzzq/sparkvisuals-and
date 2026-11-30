@@ -40,7 +40,11 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [ ] Android Bevy proof-build and touch UI; no Android APK yet.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
-## Next technical gate\n\nBefore rendering or an Android port, audit an ordinary-client networking library for 2193 + NetherNet, login, and chunk/block-state APIs. Reject any implementation that depends on packet injection, session mimicry, protection bypass, or resource packs. Build a host test client that can log in to a self-owned server, refuse packs, and decode chunks; only then prototype original procedural cube rendering.\n\n## If a candidate ever passes
+## Next technical gate
+
+Before rendering or an Android port, audit an ordinary-client networking library for 2193 + NetherNet, login, and chunk/block-state APIs. Reject any implementation that depends on packet injection, session mimicry, protection bypass, or resource packs. Build a host test client that can log in to a self-owned server, refuse packs, and decode chunks; only then prototype original procedural cube rendering.
+
+## If a candidate ever passes
 - Establish source/license and dependency audit.
 - Confirm Android target and app lifecycle.
 - Build a standalone APK (no launcher overlay or separately imported mod).
