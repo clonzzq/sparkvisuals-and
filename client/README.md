@@ -26,4 +26,6 @@ CI result: https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835
 
 Ping replies are accepted only when the echoed timestamp matches the request. This is mock-tested, not real-server validation.
 
-New protocol tooling research: [Protocol 2193 report](../PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md).\n\nNo-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md).
+New protocol tooling research: [Protocol 2193 report](../PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md).
+
+No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md).
