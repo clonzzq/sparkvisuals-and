@@ -12,7 +12,7 @@ A standalone Android companion app for Minecraft Bedrock. This repository is act
 - Android 13 (API 33)+.
 
 ## Build
-Open [GitHub Actions](https://github.com/clonzzq/sparkvisuals-and/actions), run or wait for **Build SparkVisuals Android prototype**, then download the APK artifact. The workflow runs `gradle clean assembleDebug` in `SparkVisualsApp` and verifies the APK exists before uploading.
+Open [GitHub Actions](https://github.com/clonzzq/sparkvisuals-and/actions) and run or wait for **Build SparkVisuals Android companion APK**. Pushes and pull requests touching `SparkVisualsApp/` build the debug APK and upload a 14-day artifact; PR builds do not publish releases. Automatic GitHub Release publication is limited to a successful push build on `main` and downloads the verified artifact from the build job.
 
 ## Important integration note
 This is an external companion and system overlay, not an integrated in-game client. It does not read Minecraft memory, game state, or live coordinates. The module page intentionally has no in-game switches; theme accent and external-HUD refresh interval are real companion settings. No injection, hooking, patching, or game-process modification is used.
