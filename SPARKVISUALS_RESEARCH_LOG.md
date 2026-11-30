@@ -164,3 +164,13 @@ Sources: https://levimc.org/faq/play/android/usage/ ; https://levimc.org/LeviLau
 - **Helix NetherNet (PolyForm Noncommercial):** Go server-side listener/dialer, development; not Android client. Excluded.
 - Conclusion: no verified Android NetherNet client transport found in these alternatives. Acacia remains a conditional candidate (2193 + RakNet/NetherNet + world data), with no use of its mimicry or MITM/inject capabilities.
 - Sources: https://github.com/PrismarineJS/node-nethernet ; https://github.com/MCB-RS/MCBRS-NetherNet ; https://github.com/helix-bedrock/nethernet
+
+
+## 2026-11-30 — verification refresh: stale Kestrel index and excluded external client
+
+- **Falcon-MC/Kestrel:** search results still advertise a Bedrock C++20 standalone client and 1.26.50 target, but the direct GitHub repository API request returned **404** in this run. Treat the search-index entry as stale/unverifiable; no source, license, Android build, or assets were inspected/reused.
+- **CitronLite (GPL-3.0):** fresh README scan describes a Windows-only Bedrock external overlay that reads and writes game process memory and patches instructions. It is explicitly excluded because the project forbids official-process modification. No code copied, ported, or tested. Source: https://github.com/CitronMC/CitronLite
+- **BedrockTools (MIT):** current repository description says native Bedrock Android mod; excluded as a game-mod route, not a standalone client. No code reused. Source: https://github.com/QYCottage/BedrockTools
+- **Bevy Android packaging:** official current example still documents Rust arm64-v8a shared-library builds with cargo-ndk into Android jniLibs, followed by Gradle packaging. This verifies a supported packaging path only; no SparkVisuals renderer, Vulkan test, touch runtime, or device build was performed. Sources: https://github.com/bevyengine/bevy/tree/main/examples/mobile ; https://docs.rs/crate/cargo-ndk/latest
+- **Acacia license/scope rechecked:** direct LICENSE is MIT and README targets 1.26.51/protocol 2193, pre-release, RakNet + NetherNet. It explicitly includes vanilla-session cadence/reaction-time matching and a MITM toolkit with packet rewriting/injection; none of those are to be used. The safe research scope remains ordinary client/network/world APIs only after dependency audit, with no code reused.
+- No new standalone Bedrock Android client meeting no-packs/no-addons/no-process-modification constraints was verified. The procedural-atlas + Bevy Android route remains a feasibility plan, not implementation.
