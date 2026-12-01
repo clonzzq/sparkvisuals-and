@@ -25,7 +25,7 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [x] Review Acacia viewer's winit/wgpu Android portability; upstream viewer itself lacks Android entrypoint/touch/packaging.
 - [x] Research Limonite: real Rust Bedrock client, GPL-3.0, playable singleplayer milestone, no Android build/release, reads vanilla assets and Java models; excluded by strict assets ban and singleplayer-only.
 - [x] Research bedrock-rs: Apache-2.0 protocol/network toolkit with generated protocol v2193; no renderer or Android app, not an official-client HUD API.
-- [x] Re-check Falcon-MC/Kestrel search result: direct primary GitHub lookup 404; cannot verify or use.
+- [x] 2026-12-01 Kestrel search-index re-check: snippet claims a C++20 desktop Bedrock client and 1.26.50 target, but direct web open returned 404 and GitHub connector search returned no repo. License, Android and asset claims remain unverified; not actionable. See KESTREL_BEDROCK_RECHECK_2026-12-01.md.
 - [x] Research protocolgen Rust generated codecs and EndstoneMC C++23 codec for protocol 2193; MIT scope and source-data notices require separate audit. Both are protocol libraries only, not Android client/renderers.
 - [x] Check BedrockParty 1.26.50/protocol 2193 Android/BDS interoperability validation; bridge/server infrastructure only, not a standalone client.
 - [x] Check Torch Android preview: real native Android Java Edition client with touch controls/ClickGUI, but Java Edition 26.1.1/26.2/1.21.11 targets and AGPL-3.0; not a Bedrock base.
@@ -35,10 +35,11 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [ ] Audit protocolgen notices/source terms before any generated codec reuse; consider an Android NDK proof-of-build for EndstoneMC C++23 packet library only if its dependency/API audit passes.
 - [x] Research a no-pack renderer path: generated original procedural texture atlas/palette inside the app, no Mojang asset download/import; feasibility only, no renderer implemented.
 - [x] Document conditional standalone path: Acacia protocol/world data (MIT; 2193; pre-release) + Bevy Android renderer (cargo-ndk/Gradle) + procedural atlas. It is not a ready client and requires source audit; do not use Acacia's vanilla-cadence mimicry or packet-MITM/inject features.
-- [ ] Verify and implement a supported NetherNet path; Mojang 1.26.50 notes say it is the default transport, so current RakNet-only core is not a join path.
+- [ ] Verify and implement a supported transport path (RakNet may still be available on 1.26.50.4, but is unverified; NetherNet is the default BDS transport). Current core is discovery/offline handshake only, with no reliable session/login/world renderer.
 - [ ] Prove protocol/login/chunk handling on a self-owned server for exact 1.26.50.4; family 2193 alone is not exact hotfix validation.
 - [x] Companion PR #4 merged (commit `91a4addfa5a110ee9b3705413434107e4fe67f54`); Android run #30 compiled `SparkVisualsApp` and uploaded a debug artifact; release job skipped. This is not a standalone client.
 - [ ] Android Bevy proof-build and touch UI for the standalone client.
+- [x] Re-check Falcon-MC/Kestrel (2026-12-01): search-index snippet only; direct repo 404, GitHub connector search empty. C++20/1.26.50/LGPL/platform/assets claims are unverified, not actionable.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
 ## Next technical gate

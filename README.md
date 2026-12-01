@@ -17,7 +17,8 @@
 - Standalone core CI: run #31 passed 20/20 host tests, including the UDP source-validation test (IPv4/IPv6 codecs, local mock peers, and timestamp/source rejection). Run #20/#21 tested the earlier 19-test state. This is not real-server or Android/device validation. [Run #20](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835) · [Source-test commit](https://github.com/clonzzq/sparkvisuals-and/commit/6b95200605660f8e140c222cfd691a7c00f7c98b) · [Client status](client/README.md)
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
 - [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate
-- [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; notes NetherNet requirement and excludes mimicry/packet injection
+- [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; transport nuance documented
+- [Kestrel Bedrock client search-index re-check (2026-12-01)](KESTREL_BEDROCK_RECHECK_2026-12-01.md) — indexed claims only; direct repo 404, license/platform/version unverified
 
 ## Research
 - [Client architecture and feasibility](CLIENT_ARCHITECTURE.md)
