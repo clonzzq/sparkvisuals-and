@@ -138,8 +138,8 @@ class MainActivity : Activity() {
             val xv = x.text.toString().toDoubleOrNull()
             val yv = y.text.toString().toDoubleOrNull()
             val zv = z.text.toString().toDoubleOrNull()
-            if (n.isBlank() || xv == null || yv == null || zv == null) {
-                Toast.makeText(this, "Enter a name and numeric X/Y/Z coordinates.", Toast.LENGTH_SHORT).show()
+            if (n.isBlank() || !validCoordinates(xv, yv, zv)) {
+                Toast.makeText(this, "Enter a name and finite numeric X/Y/Z coordinates.", Toast.LENGTH_SHORT).show()
             } else {
                 val arr = loadMarkers()
                 arr.put(JSONObject().put("name", n).put("x", xv).put("y", yv).put("z", zv)
@@ -162,8 +162,8 @@ class MainActivity : Activity() {
             val cx = currentX.text.toString().toDoubleOrNull()
             val cy = currentY.text.toString().toDoubleOrNull()
             val cz = currentZ.text.toString().toDoubleOrNull()
-            if (cx == null || cy == null || cz == null) {
-                Toast.makeText(this, "Enter valid current X/Y/Z.", Toast.LENGTH_SHORT).show()
+            if (!validCoordinates(cx, cy, cz)) {
+                Toast.makeText(this, "Enter finite current X/Y/Z coordinates.", Toast.LENGTH_SHORT).show()
             } else {
                 prefs.edit().putString("current_x", cx.toString()).putString("current_y", cy.toString())
                     .putString("current_z", cz.toString()).apply()
@@ -178,11 +178,15 @@ class MainActivity : Activity() {
             val item = markers.optJSONObject(i) ?: continue
             val cx = prefs.getString("current_x", "")?.toDoubleOrNull()
             val cz = prefs.getString("current_z", "")?.toDoubleOrNull()
-            val distText = if (cx != null && cz != null) {
-                val dx = item.optDouble("x") - cx
-                val dz = item.optDouble("z") - cz
-                "Horizontal X/Z distance: %.1f blocks".format(kotlin.math.sqrt(dx * dx + dz * dz))
-            } else "Distance: save your current X/Z above"
+            val mx = item.optDouble("x", Double.NaN)
+            val mz = item.optDouble("z", Double.NaN)
+            val distText = if (cx?.isFinite() == true && cz?.isFinite() == true && mx.isFinite() && mz.isFinite()) {
+                val dx = mx - cx
+                val dz = mz - cz
+                val distance = kotlin.math.sqrt(dx * dx + dz * dz)
+                if (distance.isFinite()) "Horizontal X/Z distance: %.1f blocks".format(distance)
+                else "Horizontal X/Z distance unavailable (numeric overflow)"
+            } else "Distance unavailable: enter finite coordinates"
             val state = if (item.optBoolean("enabled", true)) "Enabled in companion list" else "Disabled in companion list"
             val colorName = item.optString("color", "Crimson")
             val entry = panel("WAYPOINT • $colorName", item.optString("name"), "X ${item.optDouble("x")}   Y ${item.optDouble("y")}   Z ${item.optDouble("z")}\n$state\n$distText", waypointColor(colorName))
@@ -236,8 +240,8 @@ class MainActivity : Activity() {
                 val xv = xField.text.toString().toDoubleOrNull()
                 val yv = yField.text.toString().toDoubleOrNull()
                 val zv = zField.text.toString().toDoubleOrNull()
-                if (nm.isBlank() || xv == null || yv == null || zv == null) {
-                    Toast.makeText(this, "Enter a name and valid X/Y/Z.", Toast.LENGTH_SHORT).show()
+                if (nm.isBlank() || !validCoordinates(xv, yv, zv)) {
+                    Toast.makeText(this, "Enter a name and finite X/Y/Z coordinates.", Toast.LENGTH_SHORT).show()
                 } else {
                     val saved = loadMarkers()
                     saved.put(index, JSONObject().put("name", nm).put("x", xv).put("y", yv).put("z", zv)
@@ -252,6 +256,9 @@ class MainActivity : Activity() {
     }
 
     private fun loadMarkers(): JSONArray = try { JSONArray(prefs.getString("markers_json", "[]")) } catch (_: Exception) { JSONArray() }
+    private fun validCoordinates(x: Double?, y: Double?, z: Double?): Boolean =
+        x?.isFinite() == true && y?.isFinite() == true && z?.isFinite() == true
+
     private fun coordinateInput(axis: String) = EditText(this).apply { hint = "$axis coordinate"; inputType = 12290; setTextColor(fg); setHintTextColor(dim); setSingleLine(); setBackgroundColor(panel) }
 
     private fun toggle(title: String, default: Boolean, key: String, onChanged: ((Boolean) -> Unit)? = null): View {
