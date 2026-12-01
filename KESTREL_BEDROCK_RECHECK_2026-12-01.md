@@ -1,14 +1,13 @@
-# Kestrel Bedrock client re-check and companion input validation — 2026-12-01
+# Kestrel Bedrock client search-index re-check and companion input validation — 2026-12-01
 
-## Kestrel/Falcon-MC is now directly verifiable
+## Kestrel/Falcon-MC: search-index claims, not primary-source verified
 
-- Primary repository: https://github.com/Falcon-MC/Kestrel (the earlier direct lookup returned 404; the repository page is now indexed and reachable through current search).
-- Kestrel is a C++20 standalone **Bedrock** client, not the similarly named Java Android client.
-- Upstream README advertises a release target `1.0.1+1.26.50`, with desktop builds for Windows, Linux and macOS. Its renderer/world system includes chunk streaming, multithreaded greedy meshing, block models, animated/translucent blocks and Vulkan on Linux (D3D12 Windows, Metal macOS).
-- License: LGPL-3.0. This was read from the upstream README; before any reuse, inspect the LICENSE and dependency/asset notices at the exact commit.
-- Asset sourcing: Kestrel reads textures from an installed Minecraft Bedrock copy or a vanilla resource pack. This conflicts with SparkVisuals' strict ban on resource packs/assets. It also has no Android build documented in the checked README.
-- It supports native mods and exposes an agent-control port; those features are not part of SparkVisuals' allowed scope and were not explored for reuse.
-- **Decision:** architecture reference only; no source, binaries, assets, mods or agent API reused. It fails the no-pack, Android and safe-scope gates.
+- Search results resurfaced `Falcon-MC/Kestrel` with README text describing a C++20 standalone **Bedrock** client and a release version string `1.0.1+1.26.50`.
+- The indexed README snippet claims desktop builds for Windows/Linux/macOS, renderer/world features (chunk streaming, multithreaded greedy meshing, block models, animated/translucent blocks; Vulkan on Linux, D3D12 Windows, Metal macOS), Microsoft/Xbox login, and textures read from an installed Minecraft Bedrock copy or vanilla resource pack.
+- The search-index snippet also says LGPL-3.0, but **license is not directly verified**.
+- Direct web open of `https://github.com/Falcon-MC/Kestrel` returned 404 during this check; GitHub connector repository search returned no results. Therefore source, releases, exact version, platform support, license and asset policy remain unverified. Treat the indexed entry as stale, inaccessible, or otherwise unconfirmed.
+- The indexed asset statement would conflict with the strict no-resource-assets rule if accurate. Android is not shown in the indexed platforms.
+- **Decision:** not an actionable candidate. No source, binaries, assets, mods or agent API reused. Do not rely on the search snippet until the primary repo is accessible.
 
 ## Protocol/tooling cross-check
 
@@ -22,15 +21,15 @@
 - PR #4 is merged. Standalone core run #39 passed 20/20 host tests (mock/codec only), Android companion run #30 passed Gradle `clean assembleDebug`, APK checksum and artifact upload; release job skipped. Artifact is a companion, not integrated client: https://github.com/clonzzq/sparkvisuals-and/actions/runs/46415585699
 - PR #5 is merged. It adds waypoint color selection at creation; the diff was inspected. The Android run was reported successful earlier, but this scan did not independently fetch its run jobs.
 - MainActivity and HudOverlayService were read from current main. Coordinates are manual, marker storage is local, the overlay is external and nearest distance is horizontal X/Z. Theme accent and refresh interval are real companion settings. No live Minecraft data is read.
-- A small companion bugfix is proposed in a separate PR: reject NaN/Infinity coordinates and guard overflow/non-finite distance calculations in waypoint UI and HUD. This is local input robustness only; it is not game integration. Android CI must pass before merge.
+- A small companion bugfix is proposed in PR #6: reject NaN/Infinity coordinates and guard overflow/non-finite distance calculations in waypoint UI and HUD. This is local input robustness only; it is not game integration. Android CI must pass before merge.
 - No standalone APK, device test, or Minecraft integration test was produced in this research run.
 
 ## Decision / next gate
 
-Kestrel is a genuine Bedrock client and confirms a desktop C++ renderer/client architecture, but it is not a compliant base. The conditional clean-room route remains protocol/world-data research + an original procedural renderer (no Mojang assets) + supported Android packaging, and still has major unimplemented milestones. No client code was copied or adopted.
+No newly discovered source is primary-source verified as a compliant base. The conditional clean-room route remains protocol/world-data research + an original procedural renderer (no Mojang assets) + supported Android packaging, and still has major unimplemented milestones. No client code was copied or adopted.
 
 Sources:
-- https://github.com/Falcon-MC/Kestrel
+- Search-index result (unverified): https://github.com/Falcon-MC/Kestrel
 - https://github.com/EndstoneMC/bedrock-protocol
 - https://github.com/acacia-rs/acacia
 - https://mojang.github.io/bedrock-protocol-docs/1.26.50/
