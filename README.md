@@ -18,7 +18,7 @@
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
 - [Droopy Client assessment (2026-11-29)](DROOPY_CLIENT_ASSESSMENT_2026-11-29.md) — clean-room engine claimed, but source/license, APK and asset policy unverified; not a reuse candidate
 - [Standalone client without packs (2026-11-30)](STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md) — Acacia + Bevy/procedural renderer is the strongest research path, not implemented; transport nuance documented
-- [Kestrel Bedrock client re-check (2026-12-01)](KESTREL_BEDROCK_RECHECK_2026-12-01.md) — genuine C++20 desktop Bedrock client, target 1.26.50, LGPL-3.0; no Android, uses vanilla assets, excluded
+- [Kestrel Bedrock client search-index re-check (2026-12-01)](KESTREL_BEDROCK_RECHECK_2026-12-01.md) — indexed claims only; direct repo 404, license/platform/version unverified
 
 ## Research
 - [Client architecture and feasibility](CLIENT_ARCHITECTURE.md)
