@@ -25,7 +25,7 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [x] Review Acacia viewer's winit/wgpu Android portability; upstream viewer itself lacks Android entrypoint/touch/packaging.
 - [x] Research Limonite: real Rust Bedrock client, GPL-3.0, playable singleplayer milestone, no Android build/release, reads vanilla assets and Java models; excluded by strict assets ban and singleplayer-only.
 - [x] Research bedrock-rs: Apache-2.0 protocol/network toolkit with generated protocol v2193; no renderer or Android app, not an official-client HUD API.
-- [x] 2026-12-01 re-check Falcon-MC/Kestrel: primary repository is now directly accessible and README advertises Bedrock 1.26.50 desktop client, C++20, LGPL-3.0; no Android build, reads installed/vanilla-pack textures, excluded. See KESTREL_BEDROCK_RECHECK_2026-12-01.md.
+- [x] 2026-12-01 Kestrel search-index re-check: snippet claims a C++20 desktop Bedrock client and 1.26.50 target, but direct web open returned 404 and GitHub connector search returned no repo. License, Android and asset claims remain unverified; not actionable. See KESTREL_BEDROCK_RECHECK_2026-12-01.md.
 - [x] Research protocolgen Rust generated codecs and EndstoneMC C++23 codec for protocol 2193; MIT scope and source-data notices require separate audit. Both are protocol libraries only, not Android client/renderers.
 - [x] Check BedrockParty 1.26.50/protocol 2193 Android/BDS interoperability validation; bridge/server infrastructure only, not a standalone client.
 - [x] Check Torch Android preview: real native Android Java Edition client with touch controls/ClickGUI, but Java Edition 26.1.1/26.2/1.21.11 targets and AGPL-3.0; not a Bedrock base.
@@ -39,7 +39,7 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [ ] Prove protocol/login/chunk handling on a self-owned server for exact 1.26.50.4; family 2193 alone is not exact hotfix validation.
 - [x] Companion PR #4 merged (commit `91a4addfa5a110ee9b3705413434107e4fe67f54`); Android run #30 compiled `SparkVisualsApp` and uploaded a debug artifact; release job skipped. This is not a standalone client.
 - [ ] Android Bevy proof-build and touch UI for the standalone client.
-- [x] Re-check Falcon-MC/Kestrel (2026-12-01): directly accessible C++20 Bedrock client for desktop, LGPL-3.0, README target 1.26.50; no Android and reads installed/vanilla pack textures. Excluded.
+- [x] Re-check Falcon-MC/Kestrel (2026-12-01): search-index snippet only; direct repo 404, GitHub connector search empty. C++20/1.26.50/LGPL/platform/assets claims are unverified, not actionable.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
 ## Next technical gate
