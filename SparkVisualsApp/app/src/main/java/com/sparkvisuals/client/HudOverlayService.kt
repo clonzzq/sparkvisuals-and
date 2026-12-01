@@ -117,13 +117,13 @@ class HudOverlayService : Service() {
         val cx = prefs.getString("current_x", "")?.toDoubleOrNull()
         val cy = prefs.getString("current_y", "")?.toDoubleOrNull()
         val cz = prefs.getString("current_z", "")?.toDoubleOrNull()
-        val coords = if (cx != null && cy != null && cz != null) {
+        val coords = if (cx?.isFinite() == true && cy?.isFinite() == true && cz?.isFinite() == true) {
             "Manual XYZ: %.1f  %.1f  %.1f".format(Locale.US, cx, cy, cz)
         } else {
             "Coords: enter X/Y/Z in SparkVisuals → Markers"
         }
         var nearestColor: Int? = null
-        val nearest = if (cx != null && cz != null) {
+        val nearest = if (cx?.isFinite() == true && cz?.isFinite() == true) {
             try {
                 val markers = JSONArray(prefs.getString("markers_json", "[]"))
                 var nearestName: String? = null
@@ -134,7 +134,10 @@ class HudOverlayService : Service() {
                     val mx = marker.optDouble("x", Double.NaN)
                     val mz = marker.optDouble("z", Double.NaN)
                     if (!mx.isFinite() || !mz.isFinite()) continue
-                    val distance = sqrt((mx - cx) * (mx - cx) + (mz - cz) * (mz - cz))
+                    val dx = mx - cx
+                    val dz = mz - cz
+                    val distance = sqrt(dx * dx + dz * dz)
+                    if (!distance.isFinite()) continue
                     if (distance < nearestDistance) {
                         nearestDistance = distance
                         nearestName = marker.optString("name", "Waypoint")
@@ -143,11 +146,11 @@ class HudOverlayService : Service() {
                 }
                 if (nearestName != null) {
                     "Nearest: $nearestName • %.1f blocks (X/Z)".format(Locale.US, nearestDistance)
-                } else "Nearest: no enabled waypoints"
+                } else "Nearest: no valid enabled waypoints"
             } catch (_: Exception) {
                 "Nearest: marker data unavailable"
             }
-        } else "Nearest waypoint: save current X/Z first"
+        } else "Nearest waypoint: enter finite current X/Z first"
 
         val fullText = "$coords\n$nearest\nManual data • external to Minecraft"
         val styled = SpannableString(fullText)
