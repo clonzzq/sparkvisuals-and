@@ -35,16 +35,22 @@ This is protocol/transport groundwork only; it does not establish a successful r
 - [ ] Audit protocolgen notices/source terms before any generated codec reuse; consider an Android NDK proof-of-build for EndstoneMC C++23 packet library only if its dependency/API audit passes.
 - [x] Research a no-pack renderer path: generated original procedural texture atlas/palette inside the app, no Mojang asset download/import; feasibility only, no renderer implemented.
 - [x] Document conditional standalone path: Acacia protocol/world data (MIT; 2193; pre-release) + Bevy Android renderer (cargo-ndk/Gradle) + procedural atlas. It is not a ready client and requires source audit; do not use Acacia's vanilla-cadence mimicry or packet-MITM/inject features.
+- [x] Add an asset-free block visual policy for hash-mode IDs: recognize the air hash and give other IDs deterministic original diagnostic colours. This is only a renderer input; it does not decode chunks or draw a world.
+- [x] Verify the exact 1.26.50.4 Mojang block-palette dump exists in bedrock-rs provenance, but exclude it: upstream bedrock-samples LICENSE.md makes it subject to Minecraft EULA. The Apache-2.0 bedrock-rs code license does not relicense that data.
+- [x] Review BE-Community-Dev/bedrock-render: offline LevelDB map renderer, not live 3D client; its palette notes cite vanilla resource-pack-derived colours, so palette data is excluded.
+- [x] Research direct Android GLES path: Kotlin Activity + GLSurfaceView + OpenGL ES, with Rust network core via JNI/cargo-ndk. Official Android API documents a dedicated GL thread, queueEvent and Activity pause/resume. This is a smaller first proof path than Bevy; no Android renderer code/build yet.
 - [ ] Verify and implement a supported transport path (RakNet may still be available on 1.26.50.4, but is unverified; NetherNet is the default BDS transport). Current core is discovery/offline handshake only, with no reliable session/login/world renderer.
 - [ ] Prove protocol/login/chunk handling on a self-owned server for exact 1.26.50.4; family 2193 alone is not exact hotfix validation.
 - [x] Companion PR #4 merged (commit `91a4addfa5a110ee9b3705413434107e4fe67f54`); Android run #30 compiled `SparkVisualsApp` and uploaded a debug artifact; release job skipped. This is not a standalone client.
-- [ ] Android Bevy proof-build and touch UI for the standalone client.
+- [ ] Android GLES proof surface, Rust JNI bridge and touch UI for the standalone client; Bevy/wgpu remains fallback if GLES is insufficient.
 - [x] Re-check Falcon-MC/Kestrel (2026-12-01): search-index snippet only; direct repo 404, GitHub connector search empty. C++20/1.26.50/LGPL/platform/assets claims are unverified, not actionable.
 - [ ] Revisit Droopy only if public source/license, APK, and asset policy become verifiable.
 
 ## Next technical gate
 
-The isolated bedrock-rs/NetherNet probe now passes host tests (2/2) and Android ARM64 `cargo check`; this proves dependency/API compilation only. Next design a safe test-only connection to a self-owned server configured for unauthenticated LAN testing with packs disabled; do not broaden to public servers until a supported Microsoft GameServerToken sign-in flow, HTTPS signaling, and server-identity verification are available. Next prove Login and initial world/chunk decoding on protocol 2193. Only then prototype an original procedural renderer. Reject injection, session mimicry, protection bypass, and all pack/add-on dependencies.
+The isolated bedrock-rs/NetherNet probe has passed host tests (2/2) and Android ARM64 `cargo check`; this proves dependency/API compilation only. A reproducible Cargo.lock is being added in PR #9; no production dependency pinning is considered complete until the lockfile is committed and host + Android checks pass with `--locked`.
+
+Next implement and test the version-2193 network SubChunk palette decoder with strict bounds/limits. The first renderer can only show generic cubes for hash-mode IDs and must refuse sequential palette mode; it is deliberately not visually faithful Minecraft. Then prove Login and initial world/chunk delivery on a self-owned server configured for unauthenticated LAN testing, hash IDs and packs disabled. Do not broaden to public servers until a supported Microsoft GameServerToken sign-in flow, HTTPS signaling, and server-identity verification are available. Reject injection, session mimicry, protection bypass, and all pack/add-on dependencies.
 
 ## If a candidate ever passes
 - Establish source/license and dependency audit.

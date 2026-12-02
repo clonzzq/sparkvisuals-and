@@ -30,6 +30,12 @@ New protocol tooling research: [Protocol 2193 report](../PROTOCOL_2193_TOOLING_R
 
 No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md).
 
+New no-pack renderer research: [Android GLSurfaceView + procedural block-ID fallback](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
+
+## Asset-free block visual policy (new, awaiting CI)
+- Added `block_visuals.rs`: hash-mode air recognition and deterministic diagnostic cube colours.
+- Sequential palette IDs deliberately return `None`; no vanilla palette is bundled or guessed.
+- This is renderer input only. It is not a chunk decoder, renderer, or playable feature.
 
 ## NetherNet dependency probe — compile-only, not a client
 
