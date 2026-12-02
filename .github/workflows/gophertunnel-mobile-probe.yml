@@ -1,0 +1,65 @@
+name: Gophertunnel Android Go Mobile probe
+
+on:
+  pull_request:
+    paths:
+      - 'client/gophertunnel-mobile-probe/**'
+      - '.github/workflows/gophertunnel-mobile-probe.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.0'
+      - name: Resolve and verify Go module checksums
+        run: go mod tidy
+      - name: Test pinned protocol and transport policy
+        run: go test ./...
+      - name: Commit go.sum to same-repository PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git add go.mod go.sum
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: lock gophertunnel mobile probe modules"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
+
+  android-arm64-aar:
+    needs: host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.0'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;27.2.12479018'
+      - name: Install pinned gomobile tool
+        run: go install golang.org/x/mobile/cmd/gomobile@47699113848a04683c3cfbb7d60fec5e30bff5f1
+      - name: Initialise gomobile
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          gomobile init
+      - name: Build Android ARM64 AAR
+        run: |
+          mkdir -p build
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          gomobile bind -target=android/arm64 -o build/sparkvisuals-gophertunnel.aar .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SparkVisuals-Gophertunnel-Android-AAR-probe
+          path: build/sparkvisuals-gophertunnel.aar
+          if-no-files-found: error
