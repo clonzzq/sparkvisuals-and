@@ -44,7 +44,7 @@ This is protocol/transport groundwork only; it does not establish a successful r
 
 ## Next technical gate
 
-First get the isolated bedrock-rs/NetherNet host and Android ARM64 compile probe green. This only proves dependency/API compilation. Then design a safe test-only connection to a self-owned server configured for unauthenticated LAN testing with packs disabled; do not broaden to public servers until a supported Microsoft GameServerToken sign-in flow, HTTPS signaling, and server-identity verification are available. Next prove Login and initial world/chunk decoding on protocol 2193. Only then prototype an original procedural renderer. Reject injection, session mimicry, protection bypass, and all pack/add-on dependencies.
+The isolated bedrock-rs/NetherNet probe now passes host tests (2/2) and Android ARM64 `cargo check`; this proves dependency/API compilation only. Next design a safe test-only connection to a self-owned server configured for unauthenticated LAN testing with packs disabled; do not broaden to public servers until a supported Microsoft GameServerToken sign-in flow, HTTPS signaling, and server-identity verification are available. Next prove Login and initial world/chunk decoding on protocol 2193. Only then prototype an original procedural renderer. Reject injection, session mimicry, protection bypass, and all pack/add-on dependencies.
 
 ## If a candidate ever passes
 - Establish source/license and dependency audit.

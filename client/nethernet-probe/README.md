@@ -12,7 +12,7 @@ Only `network-nethernet-tokio` and `protocol-v2193` are enabled. The optional `a
 
 ## What this proves
 
-The tests are compile/type-surface checks: the upstream crate exposes protocol 2193 and a NetherNet transport type that can be wrapped by its versioned packet connection. They do **not** connect to a server, authenticate a player, complete Bedrock Login, receive a world, render chunks, or build an Android APK.
+The tests are compile/type-surface checks: the upstream crate exposes protocol 2193 and a NetherNet transport type that can be wrapped by its versioned packet connection. They do **not** connect to a server, authenticate a player, complete Bedrock Login, receive a world, render chunks, or build an Android APK. Host tests (2/2) and Android ARM64 `cargo check` passed in [GitHub Actions run #49](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46877367747).
 
 ## Authentication and transport caveats
 

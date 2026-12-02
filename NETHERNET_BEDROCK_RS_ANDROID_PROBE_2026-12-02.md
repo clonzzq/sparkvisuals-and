@@ -4,7 +4,7 @@
 
 A materially better candidate path is now verified at source/API level: combine the Apache-2.0 `bedrock-rs` protocol/network toolkit (including generated protocol 2193 and a public NetherNet transport adapter) with a native Rust/Bevy Android shell. This is a transport/protocol building-block composition, not a finished game client.
 
-A compile-only probe was added under `client/nethernet-probe/`. It pins the inspected upstream commits, enables only `network-nethernet-tokio` and `protocol-v2193`, and deliberately does not enable `addon`, `addon-std`, `form`, or `level`. It performs no network I/O and contains no game assets.
+A compile-only probe was added under `client/nethernet-probe/`. It pins the bedrock-rs source commit; the upstream manifest follows `main` for its transitive NetherNet/RakNet crates, whose resolved commits are recorded below. The probe enables only `network-nethernet-tokio` and `protocol-v2193`, and deliberately does not enable `addon`, `addon-std`, `form`, or `level`. It performs no network I/O and contains no game assets.
 
 ## Sources and verified facts
 
@@ -54,11 +54,11 @@ The probe:
 1. Pins bedrock-rs commit `30c930c`.
 2. Audits the current transitive NetherNet commit `ed552b0` and RakNet commit `9bd968e`; bedrock-rs itself references those dependencies by `main` branch, so the probe does not yet freeze their resolved revisions in a committed Cargo.lock.
 3. Enables only the protocol/network features needed for the type-level adapter.
-3. Asserts the selected protocol constant is 2193.
-4. Type-checks wrapping `NetherNetConnection` in `Connection<V2193>`.
-5. Adds host `cargo test` and Android ARM64 `cargo check` CI jobs.
+4. Asserts the selected protocol constant is 2193.
+5. Type-checks wrapping `NetherNetConnection` in `Connection<V2193>`.
+6. Adds host `cargo test` and Android ARM64 `cargo check` CI jobs.
 
-This is deliberately compile-only. It does not open a socket, perform Login, request a world, decode chunks, render, or build an APK. CI status is pending until GitHub Actions completes. A Cargo.lock should be generated and committed after the first successful resolution to freeze the transitive git revisions.
+This is deliberately compile-only. It does not open a socket, perform Login, request a world, decode chunks, render, or build an APK. Host tests passed (2/2) and Android ARM64 `cargo check` passed in GitHub Actions run [#49](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46877367747). The transitive git revisions resolved in that run to NetherNet `ed552b0b` and RakNet `9bd968ed`; a committed Cargo.lock remains a reproducibility follow-up.
 
 ## No-pack / no-addon / no-process-modification audit
 
@@ -71,7 +71,7 @@ This is deliberately compile-only. It does not open a socket, perform Login, req
 
 1. **Authentication:** no verified supported Microsoft/Xbox client sign-in flow is integrated. The current upstream helper's self-signed identity is not a GameServerToken.
 2. **Secure signaling / trust:** the wrapper's `connect_http` is HTTP-only; a production path needs HTTPS/TLS and proper server-identity verification/TOFU.
-3. **Runtime compatibility:** host and Android ARM64 CI checks are pending. A successful `cargo check` would prove only dependency compilation, not runtime network behavior.
+3. **Runtime compatibility:** host and Android ARM64 compile CI passed. This proves dependency/API compilation only, not runtime network behavior.
 4. **Exact version:** protocol 2193 is the target family; the exact Bedrock 1.26.50.4 hotfix and server/client negotiation remain unverified.
 5. **Game session:** no real Login, spawn, chunk/subchunk, block-state, player movement, or disconnect lifecycle test.
 6. **Rendering:** no original-asset procedural atlas, Bevy renderer, Android surface lifecycle, or touch controls.
@@ -79,6 +79,6 @@ This is deliberately compile-only. It does not open a socket, perform Login, req
 
 ## Next gate
 
-- First get host and Android ARM64 compile CI green. If Android compilation fails, record the exact unsupported dependency/platform edge and do not call the transport Android-compatible.
+- Host and Android ARM64 compile CI now pass for the selected bedrock-rs/NetherNet adapter. Treat this only as compile compatibility, not a runtime Android network test.
 - Then design a test-only connection path for a self-owned, explicitly unauthenticated LAN server with packs disabled; do not broaden to public servers until a legitimate supported Microsoft sign-in flow and HTTPS identity verification are implemented.
 - Only after a real Login + initial world/chunk exchange on protocol 2193 should a procedural, original-asset Bevy renderer be started.
