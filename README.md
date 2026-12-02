@@ -25,6 +25,7 @@
 ## Research
 
 - [Protocol 2193 tooling research (2026-11-28)](PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
+- [Android Bedrock client candidate re-check (2026-12-02)](ANDROID_BEDROCK_CLIENT_CANDIDATE_RECHECK_2026-12-02.md) — Cinnabar2, Kestrel, Starling and Droopy assessed; none meets the strict no-pack Bedrock/Android/source requirements
 - [Standalone client README and milestone status](client/README.md)
 - [Android no-pack renderer research (2026-12-02)](NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md)
 - [NetherNet + bedrock-rs Android probe (2026-12-02)](NETHERNET_BEDROCK_RS_ANDROID_PROBE_2026-12-02.md)
