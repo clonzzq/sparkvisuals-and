@@ -1,7 +1,9 @@
 //! SparkVisuals standalone Bedrock client core.
-//! Networking is at an early RakNet UDP discovery milestone; world decoding,
+//! Networking is at an early RakNet UDP discovery milestone. Asset-free block
+//! classification is a tested renderer input only; world decoding, actual
 //! rendering, authentication, and touch input are not implemented yet.
 
+pub mod block_visuals;
 pub mod raknet;
 pub mod transport;
 
