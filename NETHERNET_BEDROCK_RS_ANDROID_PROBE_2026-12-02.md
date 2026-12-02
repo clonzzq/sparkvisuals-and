@@ -51,13 +51,14 @@ Files:
 - `.github/workflows/nethernet-probe.yml`
 
 The probe:
-1. Pins bedrock-rs commit `30c930c`, NetherNet commit `ed552b0`, and RakNet commit `9bd968e`.
-2. Enables only the protocol/network features needed for the type-level adapter.
+1. Pins bedrock-rs commit `30c930c`.
+2. Audits the current transitive NetherNet commit `ed552b0` and RakNet commit `9bd968e`; bedrock-rs itself references those dependencies by `main` branch, so the probe does not yet freeze their resolved revisions in a committed Cargo.lock.
+3. Enables only the protocol/network features needed for the type-level adapter.
 3. Asserts the selected protocol constant is 2193.
 4. Type-checks wrapping `NetherNetConnection` in `Connection<V2193>`.
 5. Adds host `cargo test` and Android ARM64 `cargo check` CI jobs.
 
-This is deliberately compile-only. It does not open a socket, perform Login, request a world, decode chunks, render, or build an APK. CI status is pending until GitHub Actions completes.
+This is deliberately compile-only. It does not open a socket, perform Login, request a world, decode chunks, render, or build an APK. CI status is pending until GitHub Actions completes. A Cargo.lock should be generated and committed after the first successful resolution to freeze the transitive git revisions.
 
 ## No-pack / no-addon / no-process-modification audit
 
