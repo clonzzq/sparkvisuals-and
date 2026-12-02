@@ -2,6 +2,7 @@ name: NetherNet Bedrock 2193 compile probe
 
 on:
   push:
+    branches: [main]
     paths:
       - 'client/nethernet-probe/**'
       - '.github/workflows/nethernet-probe.yml'
@@ -11,7 +12,7 @@ on:
       - '.github/workflows/nethernet-probe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   host:
@@ -19,8 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.98.1
-      - name: Generate lockfile for review
-        run: cargo generate-lockfile --manifest-path client/nethernet-probe/Cargo.toml
+      - name: Generate lockfile only when absent
+        run: |
+          if [ ! -f client/nethernet-probe/Cargo.lock ]; then
+            cargo generate-lockfile --manifest-path client/nethernet-probe/Cargo.toml
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: nethernet-probe-cargo-lock
@@ -28,8 +32,19 @@ jobs:
           if-no-files-found: error
       - name: Test protocol and transport type surface
         run: cargo test --locked --manifest-path client/nethernet-probe/Cargo.toml
+      - name: Commit generated lockfile to same-repository PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git add client/nethernet-probe/Cargo.lock
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: lock NetherNet probe dependency graph"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
 
   android-arm64:
+    needs: host
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,9 +54,11 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;27.2.12479018'
-      - name: Generate lockfile for Android target resolution
-        run: cargo generate-lockfile --manifest-path client/nethernet-probe/Cargo.toml
-      - name: Check Android ARM64 target
+      - uses: actions/download-artifact@v4
+        with:
+          name: nethernet-probe-cargo-lock
+          path: client/nethernet-probe
+      - name: Check Android ARM64 target with the same lockfile
         shell: bash
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
