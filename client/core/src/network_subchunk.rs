@@ -304,6 +304,26 @@ mod tests {
     }
 
     #[test]
+    fn decodes_every_supported_bit_width_including_padded_tails() {
+        for bits in [1u8, 2, 3, 4, 5, 6, 8, 16] {
+            let indices_per_word = 32 / bits as usize;
+            let mut indices = vec![0u16; BLOCKS_PER_SUBCHUNK];
+            indices[0] = 1;
+            indices[indices_per_word - 1] = 1;
+            indices[indices_per_word] = 0;
+            indices[BLOCKS_PER_SUBCHUNK - 1] = 1;
+
+            let bytes = one_layer_subchunk(bits, &[HASHED_AIR_RUNTIME_ID, -901], &indices);
+            let decoded =
+                decode_network_subchunk_exact(&bytes, BlockNetworkIdMode::Hashed).unwrap();
+            assert_eq!(decoded.layers[0][0], -901, "bits={bits}");
+            assert_eq!(decoded.layers[0][indices_per_word - 1], -901, "bits={bits}");
+            assert_eq!(decoded.layers[0][indices_per_word], HASHED_AIR_RUNTIME_ID, "bits={bits}");
+            assert_eq!(decoded.layers[0][BLOCKS_PER_SUBCHUNK - 1], -901, "bits={bits}");
+        }
+    }
+
+    #[test]
     fn decodes_two_layers_and_preserves_signed_subchunk_y() {
         let mut bytes = vec![9, 2, (-4i8) as u8];
         write_storage(0, &[HASHED_AIR_RUNTIME_ID], &[], &mut bytes);
