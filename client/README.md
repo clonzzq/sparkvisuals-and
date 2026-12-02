@@ -24,6 +24,7 @@ Independent game-client source, separate from `SparkVisualsApp` (the companion/o
 - [x] One/two storage layers; supported widths 0, 1, 2, 3, 4, 5, 6, 8 and 16.
 - [x] Padded 3/5/6-bit word layouts and palette index bounds checks.
 - [x] Host CI run #92: **38/38 tests passed**, including malformed/truncated input, varint overflow, streaming slice consumption and every supported bit width.
+- [x] Android ARM64 core target check: `cargo check --target aarch64-linux-android` passed in [run #99](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46889520993).
 
 Decoder design and limits: [Network subchunk decoder](core/NETWORK_SUBCHUNK_DECODER.md).
 
@@ -53,7 +54,9 @@ The Gophertunnel alternative was rejected and [PR #11 closed](https://github.com
 
 ## Android renderer direction
 
-A Kotlin Activity using Android `GLSurfaceView` / OpenGL ES 2.0 is the current low-friction renderer proof path, with the Rust core later exposed through JNI. Android requires the GLES context version to be selected before the renderer is installed and the Activity to forward pause/resume. This is a research direction only: no game Activity, JNI bridge, GLES renderer, touch controls or standalone APK exists yet.
+A Kotlin Activity using Android `GLSurfaceView` / OpenGL ES 2.0 is the current low-friction renderer proof path, with the Rust core later exposed through JNI. Android requires the GLES context version to be selected before the renderer is installed and the Activity to forward pause/resume.
+
+The new CI job proves only that the current Rust core type-checks for `aarch64-linux-android`. It does **not** link an NDK native library, build an APK, create a JNI bridge, or exercise a graphics surface. No game Activity, JNI bridge, GLES renderer, touch controls or standalone APK exists yet.
 
 See [Android no-pack renderer research](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
 
