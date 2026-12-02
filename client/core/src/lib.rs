@@ -1,9 +1,11 @@
 //! SparkVisuals standalone Bedrock client core.
-//! Networking is at an early RakNet UDP discovery milestone. Asset-free block
-//! classification is a tested renderer input only; world decoding, actual
-//! rendering, authentication, and touch input are not implemented yet.
+//! RakNet discovery and the protocol-2193 NetherNet compile probe are still
+//! separate milestones. Hash-mode subchunk decoding is tested, but Login,
+//! complete LevelChunk/biome decoding, rendering, authentication, and touch
+//! input are not implemented yet.
 
 pub mod block_visuals;
+pub mod network_subchunk;
 pub mod raknet;
 pub mod transport;
 
