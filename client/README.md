@@ -1,46 +1,73 @@
 # SparkVisuals standalone client (active development)
 
-Independent client source, separate from the companion app.
+Independent game-client source, separate from `SparkVisualsApp` (the companion/overlay prototype).
 
-## Milestone 0.1 — core and RakNet offline handshake
-- [x] Dedicated Rust workspace and core crate
-- [x] Target Bedrock build 1.26.50.4; protocol family 2193 (hotfix unverified)
-- [x] Lifecycle state machine
-- [x] RakNet offline ping/pong codecs
-- [x] Open Connection Request 1 / Reply 1 and Request 2 / Reply 2 packet codecs
-- [x] UDP transport for ping and two-stage offline RakNet connection exchange
-- [x] CI host tests: 19/19 passed, including IPv4/IPv6 codecs, loopback mock UDP peers, and rejection of a pong with an unmatched timestamp (no real server/device test)
-- [x] 20th test rejects a valid-format Pong from a different UDP source address; GitHub Actions run #31 passed 20/20 host tests
-- [ ] RakNet reliability layer and retransmission/recovery
-- [ ] Bedrock login/authentication
-- [ ] Packet codecs/version audit
-- [ ] World state/chunk decoding
-- [ ] Renderer and Android surface
-- [ ] Touch controls, lifecycle integration
-- [ ] APK build and real server/device test
+## Milestone 0.1 — transport and lifecycle scaffolding
 
-## Current limitation
-Handshake source and local mock tests are implemented. GitHub Actions run #20 passed 19/19 host tests, including IPv4/IPv6 codec checks, family-aware socket binding, mock two-stage RakNet exchange, and mismatched-pong timestamp rejection; run #21 also checked an earlier 19-test commit. Run #31 passed all 20 host tests, including the source-address rejection test. These are local mock/codec tests, not validation against a real server or device. This is not validation against a real server. The client is not playable. Secure RakNet is explicitly rejected; reliability, login/authentication, world decoding, rendering, touch controls, Android packaging and APK are missing. Mojang's 1.26.50 notes say NetherNet became the default transport, so the current RakNet-only core is not a join path for the requested version. No packs, add-ons, imported mods, process modification, or injection. Exact hotfix compatibility and renderer asset sourcing remain unverified.
+- [x] Dedicated Rust workspace and core crate.
+- [x] Target build recorded as Bedrock 1.26.50.4; protocol family 2193. Exact hotfix compatibility remains unverified.
+- [x] Client lifecycle state machine.
+- [x] RakNet offline ping/pong and Open Connection Request 1/2 packet codecs.
+- [x] IPv4/IPv6 address codecs and UDP mock transport tests.
+- [x] Pong validation for matching timestamp and expected UDP source.
+- [ ] Reliable transport, retransmission, ordering and recovery.
+- [ ] A working protocol-2193 NetherNet client session.
+- [ ] Bedrock Login and Microsoft/Xbox authentication.
+- [ ] Complete packet/version audit against 1.26.50.4.
+- [ ] LevelChunk/SubChunk request orchestration and world state.
 
-CI result: https://github.com/clonzzq/sparkvisuals-and/actions/runs/46138837835
+## Milestone 0.2 — asset-free network subchunk decoding
 
-Ping replies are accepted only when the echoed timestamp matches the request. This is mock-tested, not real-server validation.
+- [x] Hash-mode gate based on StartGame field 21, `BlockNetworkIdsAreHashes`.
+- [x] Bounded version-9 single-subchunk decoder.
+- [x] Signed ZigZag VarInt32 palette IDs preserved as opaque hashes.
+- [x] One/two storage layers; supported widths 0, 1, 2, 3, 4, 5, 6, 8 and 16.
+- [x] Padded 3/5/6-bit word layouts and palette index bounds checks.
+- [x] Host CI run #92: **38/38 tests passed**, including malformed/truncated input, varint overflow, streaming slice consumption and every supported bit width.
 
-New protocol tooling research: [Protocol 2193 report](../PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md).
+Decoder design and limits: [Network subchunk decoder](core/NETWORK_SUBCHUNK_DECODER.md).
 
-No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md).
+This is only a single-subchunk parser. It is not a full LevelChunk/biome/heightmap/block-entity decoder and does not create visible geometry.
 
-New no-pack renderer research: [Android GLSurfaceView + procedural block-ID fallback](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
+## Strict no-packs policy
 
-## Asset-free block visual policy (merged; CI passed 25/25 in run #75)
-- Added `block_visuals.rs`: hash-mode air recognition and deterministic diagnostic cube colours.
-- Sequential palette IDs deliberately return `None`; no vanilla palette is bundled or guessed.
-- Merge commit: https://github.com/clonzzq/sparkvisuals-and/commit/034fd47806ca65debe3ec6cd0b20f868eb7469ef\n- This is renderer input only. It is not a chunk decoder, renderer, or playable feature.
+The merged `client/nethernet-probe/src/no_packs.rs` contains pure protocol-2193 helpers:
 
-## NetherNet dependency probe — compile-only, not a client
+- send a versioned Cancel response to ResourcePacksInfo;
+- continue only when the server permits a pack-free join;
+- acknowledge only an empty ResourcePackStack;
+- disconnect on required packs, add-on/script flags, editor packs or any non-empty stack.
 
-An isolated crate at `client/nethernet-probe/` checks that the pinned Apache-2.0 bedrock-rs source exposes protocol 2193 and a NetherNet transport type that can be wrapped by its versioned packet connection. It enables only `network-nethernet-tokio` and `protocol-v2193`; no add-on features or packs are enabled.
+The helper is **not wired into a live connection/session**. Therefore the project cannot yet claim to join a server under the no-packs policy. It never requests, downloads, stores, parses or applies pack bytes.
 
-The probe performs no socket I/O, authentication, Login, world/chunk decoding, rendering, or Android APK packaging. Host tests (2/2) and Android ARM64 `cargo check` passed in [run #8](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46877367747). The inspected upstream `connect_http` helper creates a self-signed identity and uses plaintext HTTP; it is not an authenticated Xbox sign-in path and is not suitable for public/online-mode servers.
+The isolated bedrock-rs NetherNet probe confirms only a type-level transport adapter for protocol 2193. Host tests and Android ARM64 `cargo check` passed in [run #29](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46887960214). It performs no socket I/O, authentication, Login, world decoding, rendering or APK packaging. The upstream `connect_http` helper is not an authenticated public-server path.
 
-Full audit: [NetherNet + bedrock-rs Android probe](../NETHERNET_BEDROCK_RS_ANDROID_PROBE_2026-12-02.md).
+The Gophertunnel alternative was rejected and [PR #11 closed](https://github.com/clonzzq/sparkvisuals-and/pull/11): its `DownloadResourcePack: false` callback skips downloading but the pinned library still acknowledges ignored packs in a non-empty stack. That violates the hard no-packs rule.
+
+## Asset-free block visual policy
+
+- `block_visuals.rs` recognises the hash-mode air ID and assigns deterministic diagnostic colours to other opaque IDs.
+- Sequential palette IDs deliberately return no visual; no vanilla block registry is guessed or bundled.
+- These colours are a diagnostic renderer input, not actual block materials, models, transparency or collision data.
+- No Mojang textures, vanilla resource assets, Resource Packs, Behavior Packs or Add-ons are included.
+
+## Android renderer direction
+
+A Kotlin Activity using Android `GLSurfaceView` / OpenGL ES 2.0 is the current low-friction renderer proof path, with the Rust core later exposed through JNI. Android requires the GLES context version to be selected before the renderer is installed and the Activity to forward pause/resume. This is a research direction only: no game Activity, JNI bridge, GLES renderer, touch controls or standalone APK exists yet.
+
+See [Android no-pack renderer research](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
+
+## Current limitations
+
+The client is not playable. Missing pieces include reliable transport/session establishment, authenticated Login, pack-free session enforcement, full LevelChunk and biome decoding, chunk assembly/cache, player/entity state, original procedural geometry/material rules, a 3D renderer, Android Activity/JNI integration, touch controls, and a standalone client APK.
+
+Mojang's protocol notes describe NetherNet as the default transport for dedicated servers; that does not by itself prove RakNet is removed from every 1.26.50.4 endpoint. The current RakNet code is only offline discovery/handshake scaffolding and is not a tested join path. No real server or device test has been performed.
+
+No Resource Packs, Behavior Packs, Add-ons, imported modules, process injection, closed-process modification, anti-cheat bypass or fake feature toggles.
+
+## Research
+
+- [Protocol 2193 tooling report](../PROTOCOL_2193_TOOLING_RESEARCH_2026-11-28.md)
+- [Standalone no-packs client architecture](../STANDALONE_CLIENT_NO_PACKS_RESEARCH_2026-11-30.md)
+- [Android no-pack renderer research](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md)
+- [NetherNet + bedrock-rs Android probe](../NETHERNET_BEDROCK_RS_ANDROID_PROBE_2026-12-02.md)
