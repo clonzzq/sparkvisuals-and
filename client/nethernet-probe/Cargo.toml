@@ -9,14 +9,7 @@ publish = false
 [dependencies]
 bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", rev = "30c930c6392a8515072c673b59e95184dcf89f1b", default-features = false, features = ["network-nethernet-tokio", "protocol-v2193"] }
 
-# bedrock-rs pins its own source commit but declares these transport crates
-# against moving upstream refs. Override those transitive git sources here so
-# CI resolves the same audited transport revisions instead of following main.
-[patch."https://github.com/bedrock-crustaceans/nethernet"]
-nethernet = { git = "https://github.com/bedrock-crustaceans/nethernet", rev = "ed552b0b60dc6f8d54e0d7d42a9c66a9b9bdfb99" }
-nethernet-tokio = { git = "https://github.com/bedrock-crustaceans/nethernet", rev = "ed552b0b60dc6f8d54e0d7d42a9c66a9b9bdfb99" }
-
-[patch."https://github.com/bedrock-crustaceans/raknet.git"]
-raknet-tokio = { git = "https://github.com/bedrock-crustaceans/raknet.git", rev = "9bd968ed3b72092f0817c29c6d065e026d9b2f1b" }
-
+# bedrock-rs pins its source commit but its manifest follows moving refs for
+# transitive NetherNet/RakNet crates. Commit the generated Cargo.lock to freeze
+# those resolved revisions; do not use Cargo [patch] against the same source.
 [workspace]
