@@ -1,11 +1,6 @@
 name: Gophertunnel Android Go Mobile probe
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'client/gophertunnel-mobile-probe/**'
-      - '.github/workflows/gophertunnel-mobile-probe.yml'
   pull_request:
     paths:
       - 'client/gophertunnel-mobile-probe/**'
@@ -23,7 +18,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.0'
+          go-version: '1.27.0'
       - name: Resolve and verify Go module checksums
         run: go mod tidy
       - name: Test pinned protocol and transport policy
@@ -48,12 +43,12 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.0'
+          go-version: '1.27.0'
       - uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;27.2.12479018'
       - name: Install pinned gomobile tool
-        run: go install golang.org/x/mobile/cmd/gomobile@d3ece3b6da5f6245f5547b975c2a2066b823e311
+        run: go install golang.org/x/mobile/cmd/gomobile@47699113848a04683c3cfbb7d60fec5e30bff5f1
       - name: Initialise gomobile
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
