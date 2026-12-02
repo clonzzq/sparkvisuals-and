@@ -1,0 +1,21 @@
+[package]
+name = "sparkvisuals-nethernet-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Deliberately opt in only to packet/network/auth APIs. No addon, addon-std,
+# form, level, resource-pack or behavior-pack feature is enabled.
+[dependencies]
+bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", rev = "30c930c6392a8515072c673b59e95184dcf89f1b", default-features = false, features = ["network-nethernet-tokio", "protocol-v2193"] }
+
+# bedrock-rs currently refers to these transport workspaces by branch. Pin
+# the exact source revisions inspected for this compatibility probe.
+[patch."https://github.com/bedrock-crustaceans/nethernet"]
+nethernet = { git = "https://github.com/bedrock-crustaceans/nethernet", rev = "ed552b0b60dc6f8d54e0d7d42a9c66a9b9bdfb99" }
+nethernet-tokio = { git = "https://github.com/bedrock-crustaceans/nethernet", rev = "ed552b0b60dc6f8d54e0d7d42a9c66a9b9bdfb99" }
+
+[patch."https://github.com/bedrock-crustaceans/raknet.git"]
+raknet-tokio = { git = "https://github.com/bedrock-crustaceans/raknet", rev = "9bd968ed3b72092f0817c29c6d065e026d9b2f1b" }
+
+[workspace]
