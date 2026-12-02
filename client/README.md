@@ -32,10 +32,10 @@ No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE
 
 New no-pack renderer research: [Android GLSurfaceView + procedural block-ID fallback](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
 
-## Asset-free block visual policy (new, awaiting CI)
+## Asset-free block visual policy (merged; CI passed 25/25 in run #75)
 - Added `block_visuals.rs`: hash-mode air recognition and deterministic diagnostic cube colours.
 - Sequential palette IDs deliberately return `None`; no vanilla palette is bundled or guessed.
-- This is renderer input only. It is not a chunk decoder, renderer, or playable feature.
+- Merge commit: https://github.com/clonzzq/sparkvisuals-and/commit/034fd47806ca65debe3ec6cd0b20f868eb7469ef\n- This is renderer input only. It is not a chunk decoder, renderer, or playable feature.
 
 ## NetherNet dependency probe — compile-only, not a client
 
