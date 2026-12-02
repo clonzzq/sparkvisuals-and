@@ -30,8 +30,8 @@ jobs:
         with:
           targets: aarch64-linux-android
       - uses: android-actions/setup-android@v3
-      - name: Install Android NDK
-        run: sdkmanager "ndk;27.2.12479018"
+        with:
+          packages: 'ndk;27.2.12479018'
       - name: Check Android ARM64 target
         shell: bash
         run: |
