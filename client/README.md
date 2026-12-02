@@ -35,6 +35,6 @@ No-pack architecture research: [Acacia + Bevy/procedural renderer](../STANDALONE
 
 An isolated crate at `client/nethernet-probe/` checks that the pinned Apache-2.0 bedrock-rs source exposes protocol 2193 and a NetherNet transport type that can be wrapped by its versioned packet connection. It enables only `network-nethernet-tokio` and `protocol-v2193`; no add-on features or packs are enabled.
 
-The probe performs no socket I/O, authentication, Login, world/chunk decoding, rendering, or Android APK packaging. Host tests (2/2) and Android ARM64 `cargo check` passed in [run #49](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46877367747). The inspected upstream `connect_http` helper creates a self-signed identity and uses plaintext HTTP; it is not an authenticated Xbox sign-in path and is not suitable for public/online-mode servers.
+The probe performs no socket I/O, authentication, Login, world/chunk decoding, rendering, or Android APK packaging. Host tests (2/2) and Android ARM64 `cargo check` passed in [run #8](https://github.com/clonzzq/sparkvisuals-and/actions/runs/46877367747). The inspected upstream `connect_http` helper creates a self-signed identity and uses plaintext HTTP; it is not an authenticated Xbox sign-in path and is not suitable for public/online-mode servers.
 
 Full audit: [NetherNet + bedrock-rs Android probe](../NETHERNET_BEDROCK_RS_ANDROID_PROBE_2026-12-02.md).
