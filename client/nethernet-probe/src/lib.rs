@@ -4,6 +4,8 @@
 //! NetherNet transport can be wrapped by the versioned packet connection.
 //! It deliberately performs no network I/O and does not implement login.
 
+pub mod no_packs;
+
 use bedrock::network::tokio::transport::{NetherNetConnection, TransportLayerConnection};
 use bedrock::network::tokio::Connection;
 use bedrock::protocol::{ProtoVersion, V2193};
