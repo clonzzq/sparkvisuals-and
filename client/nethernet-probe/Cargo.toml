@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", rev = "30c930c6392a8515072c673b59e95184dcf89f1b", default-features = false, features = ["network-nethernet-tokio", "protocol-v2193"] }
 
-# bedrock-rs currently follows main branches for its transitive NetherNet/RakNet
-# crates. The audited heads are recorded in the research report; a generated
-# Cargo.lock is required to freeze the exact transitive revisions.
+# bedrock-rs pins its source commit but its manifest follows moving refs for
+# transitive NetherNet/RakNet crates. Commit the generated Cargo.lock to freeze
+# those resolved revisions; do not use Cargo [patch] against the same source.
 [workspace]

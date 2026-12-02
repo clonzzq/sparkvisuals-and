@@ -2,6 +2,7 @@ name: NetherNet Bedrock 2193 compile probe
 
 on:
   push:
+    branches: [main]
     paths:
       - 'client/nethernet-probe/**'
       - '.github/workflows/nethernet-probe.yml'
@@ -19,10 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.98.1
-      - name: Test protocol and transport type surface
-        run: cargo test --manifest-path client/nethernet-probe/Cargo.toml
+      - name: Test protocol and transport type surface with committed lockfile
+        run: cargo test --locked --manifest-path client/nethernet-probe/Cargo.toml
 
   android-arm64:
+    needs: host
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +34,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;27.2.12479018'
-      - name: Check Android ARM64 target
+      - name: Check Android ARM64 target with committed lockfile
         shell: bash
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
@@ -41,4 +43,4 @@ jobs:
           export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android24-clang"
           export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android24-clang"
-          cargo check --manifest-path client/nethernet-probe/Cargo.toml --target aarch64-linux-android
+          cargo check --locked --manifest-path client/nethernet-probe/Cargo.toml --target aarch64-linux-android
