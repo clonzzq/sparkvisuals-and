@@ -19,8 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.98.1
+      - name: Generate lockfile for review
+        run: cargo generate-lockfile --manifest-path client/nethernet-probe/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nethernet-probe-cargo-lock
+          path: client/nethernet-probe/Cargo.lock
+          if-no-files-found: error
       - name: Test protocol and transport type surface
-        run: cargo test --manifest-path client/nethernet-probe/Cargo.toml
+        run: cargo test --locked --manifest-path client/nethernet-probe/Cargo.toml
 
   android-arm64:
     runs-on: ubuntu-latest
@@ -32,6 +39,8 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;27.2.12479018'
+      - name: Generate lockfile for Android target resolution
+        run: cargo generate-lockfile --manifest-path client/nethernet-probe/Cargo.toml
       - name: Check Android ARM64 target
         shell: bash
         run: |
@@ -41,4 +50,4 @@ jobs:
           export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android24-clang"
           export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android24-clang"
-          cargo check --manifest-path client/nethernet-probe/Cargo.toml --target aarch64-linux-android
+          cargo check --locked --manifest-path client/nethernet-probe/Cargo.toml --target aarch64-linux-android
