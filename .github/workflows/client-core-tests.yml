@@ -14,3 +14,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run client core tests
         run: cargo test --workspace --manifest-path client/Cargo.toml
+
+  android-arm64-core-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Check standalone core for Android ARM64
+        run: cargo check --workspace --manifest-path client/Cargo.toml --target aarch64-linux-android
