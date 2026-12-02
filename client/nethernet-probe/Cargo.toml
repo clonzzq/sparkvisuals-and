@@ -1,0 +1,15 @@
+[package]
+name = "sparkvisuals-nethernet-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Deliberately opt in only to packet/network/auth APIs. No addon, addon-std,
+# form, level, resource-pack or behavior-pack feature is enabled.
+[dependencies]
+bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", rev = "30c930c6392a8515072c673b59e95184dcf89f1b", default-features = false, features = ["network-nethernet-tokio", "protocol-v2193"] }
+
+# bedrock-rs currently follows main branches for its transitive NetherNet/RakNet
+# crates. The audited heads are recorded in the research report; a generated
+# Cargo.lock is required to freeze the exact transitive revisions.
+[workspace]
