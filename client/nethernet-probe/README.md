@@ -2,9 +2,11 @@
 
 This isolated crate checks a candidate composition:
 
-- `bedrock-rs` packet/network toolkit at commit `30c930c6392a8515072c673b59e95184dcf89f1b` (Apache-2.0);
-- its `NetherNetConnection` transport adapter, with the inspected NetherNet and RakNet workspace revisions pinned;
+- `bedrock-rs` packet/network toolkit pinned to commit `30c930c6392a8515072c673b59e95184dcf89f1b` (Apache-2.0);
+- its `NetherNetConnection` transport adapter;
 - the generated `V2193` packet type for the stable 1.26.50 protocol family.
+
+The inspected bedrock-rs manifest follows the `main` branches of its transitive NetherNet and RakNet workspaces. Their audited heads are recorded in the report, but this probe does not yet commit a generated Cargo.lock; full transitive reproducibility is still a follow-up.
 
 Only `network-nethernet-tokio` and `protocol-v2193` are enabled. The optional `addon`, `addon-std`, `form`, and `level` features are not enabled. No Resource Pack, Behavior Pack, Creator Add-on, Mojang asset, or separate module is included or loaded.
 
