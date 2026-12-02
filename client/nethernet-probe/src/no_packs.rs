@@ -5,8 +5,9 @@
 //! live login/session loop yet.
 
 use bedrock::protocol::codec::ProtoCodec;
-use bedrock::protocol::v2168::packets::ResourcePackClientResponsePacket;
-use bedrock::protocol::V2193;
+use bedrock::protocol::{ProtoVersionPackets, V2193};
+
+type ResourcePackResponse = <V2193 as ProtoVersionPackets>::ResourcePackClientResponsePacket;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PackOfferDecision {
@@ -60,7 +61,7 @@ pub fn decide_pack_stack(
 /// are included.
 pub fn cancel_all_packs_packet() -> V2193 {
     V2193::ResourcePackClientResponsePacket(Box::new(
-        ResourcePackClientResponsePacket::Cancel,
+        ResourcePackResponse::Cancel,
     ))
 }
 
@@ -68,7 +69,7 @@ pub fn cancel_all_packs_packet() -> V2193 {
 /// `decide_pack_stack` and disconnect on every non-empty/required stack.
 pub fn empty_stack_finished_packet() -> V2193 {
     V2193::ResourcePackClientResponsePacket(Box::new(
-        ResourcePackClientResponsePacket::ResourcePackStackFinished,
+        ResourcePackResponse::ResourcePackStackFinished,
     ))
 }
 
@@ -79,7 +80,7 @@ mod tests {
     #[test]
     fn protocol_2193_cancel_payload_contains_no_pack_ids() {
         let mut bytes = Vec::new();
-        ResourcePackClientResponsePacket::Cancel
+        ResourcePackResponse::Cancel
             .serialize(&mut bytes)
             .unwrap();
 
