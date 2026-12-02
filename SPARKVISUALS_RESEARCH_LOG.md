@@ -216,3 +216,13 @@ Sources: https://levimc.org/faq/play/android/usage/ ; https://levimc.org/LeviLau
 - Inspected `SparkVisualsApp` source: it remains a companion app with manual-coordinate markers/external HUD, not the standalone game client.
 - Versioned sources checked: Mojang protocol 1.26.50 StartGamePacket (field 21 `BlockNetworkIdsAreHashes`), LevelChunkPacket 58 and SubChunkPacket 174; Dragonfly MIT network palette decoder/encoder for word packing; Android `GLSurfaceView` lifecycle/threading documentation.
 - Current gaps: live authenticated NetherNet session, integrated no-pack packet handling, complete LevelChunk/biome/block-entity decoding, chunk assembly/cache, player/entity state, original procedural geometry/material rules, GLES renderer, Activity/JNI/touch controls, and a standalone APK. No real server or device test has been performed.
+
+
+## 2026-12-02 — fresh Android client candidate audit
+
+- Rechecked Cinnabar2: a clean-room Bedrock desktop engine with a Rust Bevy/wgpu frontend and Go networking core (Gophertunnel, go-raknet, go-nethernet, go-xsapi). Its license is PolyForm Noncommercial 1.0.0 and it downloads/uses the vanilla resource pack, so it is excluded.
+- Rechecked Kestrel: MIT, native Android Rust/Vulkan/touch client, but targets Java Edition 26.3, supports resource packs and its own .kmod mod SDK. Excluded.
+- Rechecked Starling: Android Rust/Vulkan Java Edition 26.3 client; current license is PolyForm Shield with Additional Terms (pre-change Horizon code remains MIT); it prepares Java resources and offers resource/shader packs and mods. Excluded.
+- Droopy still claims a clean-room Bedrock native/WASM engine, but no public source, exact license, Android APK or pack policy could be verified; website fetch failed. Treat as unverified, not a reuse candidate.
+- UGN-Bedrock and Browsercraft search results are Java browser clients, not Bedrock clients.
+- Added ANDROID_BEDROCK_CLIENT_CANDIDATE_RECHECK_2026-12-02.md and linked it from README.
