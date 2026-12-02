@@ -20,13 +20,15 @@ jobs:
         with:
           go-version: '1.27.0'
       - name: Resolve and verify Go module checksums
+        working-directory: client/gophertunnel-mobile-probe
         run: go mod tidy
       - name: Test pinned protocol and transport policy
+        working-directory: client/gophertunnel-mobile-probe
         run: go test ./...
       - name: Commit go.sum to same-repository PR branch
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          git add go.mod go.sum
+          git add client/gophertunnel-mobile-probe/go.mod client/gophertunnel-mobile-probe/go.sum
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,6 +56,7 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           gomobile init
       - name: Build Android ARM64 AAR
+        working-directory: client/gophertunnel-mobile-probe
         run: |
           mkdir -p build
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
@@ -61,5 +64,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SparkVisuals-Gophertunnel-Android-AAR-probe
-          path: build/sparkvisuals-gophertunnel.aar
+          path: client/gophertunnel-mobile-probe/build/sparkvisuals-gophertunnel.aar
           if-no-files-found: error
