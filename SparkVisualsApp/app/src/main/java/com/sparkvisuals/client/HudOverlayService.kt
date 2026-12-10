@@ -81,8 +81,9 @@ class HudOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (16*density).toInt()
-            y = (110*density).toInt()
+            val saved = getSharedPreferences("sparkvisuals", MODE_PRIVATE)
+            x = saved.getInt("hud_x", (16*density).toInt()).coerceAtLeast(0)
+            y = saved.getInt("hud_y", (110*density).toInt()).coerceAtLeast(0)
         }
         title.setOnTouchListener(object : android.view.View.OnTouchListener {
             private var startX = 0
@@ -99,9 +100,16 @@ class HudOverlayService : Service() {
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        layoutParams.x = startX + (event.rawX - touchX).toInt()
-                        layoutParams.y = startY + (event.rawY - touchY).toInt()
+                        layoutParams.x = (startX + (event.rawX - touchX).toInt()).coerceAtLeast(0)
+                        layoutParams.y = (startY + (event.rawY - touchY).toInt()).coerceAtLeast(0)
                         windowManager.updateViewLayout(root, layoutParams)
+                        return true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        getSharedPreferences("sparkvisuals", MODE_PRIVATE).edit()
+                            .putInt("hud_x", layoutParams.x)
+                            .putInt("hud_y", layoutParams.y)
+                            .apply()
                         return true
                     }
                 }
