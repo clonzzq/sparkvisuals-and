@@ -100,8 +100,10 @@ class HudOverlayService : Service() {
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        layoutParams.x = (startX + (event.rawX - touchX).toInt()).coerceAtLeast(0)
-                        layoutParams.y = (startY + (event.rawY - touchY).toInt()).coerceAtLeast(0)
+                        val maxX = (resources.displayMetrics.widthPixels - root.width).coerceAtLeast(0)
+                        val maxY = (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(0)
+                        layoutParams.x = (startX + (event.rawX - touchX).toInt()).coerceIn(0, maxX)
+                        layoutParams.y = (startY + (event.rawY - touchY).toInt()).coerceIn(0, maxY)
                         windowManager.updateViewLayout(root, layoutParams)
                         return true
                     }
@@ -118,6 +120,19 @@ class HudOverlayService : Service() {
         })
         hudView = root
         windowManager.addView(root, layoutParams)
+        root.post {
+            val maxX = (resources.displayMetrics.widthPixels - root.width).coerceAtLeast(0)
+            val maxY = (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(0)
+            val boundedX = layoutParams.x.coerceIn(0, maxX)
+            val boundedY = layoutParams.y.coerceIn(0, maxY)
+            if (boundedX != layoutParams.x || boundedY != layoutParams.y) {
+                layoutParams.x = boundedX
+                layoutParams.y = boundedY
+                windowManager.updateViewLayout(root, layoutParams)
+                getSharedPreferences("sparkvisuals", MODE_PRIVATE).edit()
+                    .putInt("hud_x", boundedX).putInt("hud_y", boundedY).apply()
+            }
+        }
     }
 
     private fun updateHudText() {
