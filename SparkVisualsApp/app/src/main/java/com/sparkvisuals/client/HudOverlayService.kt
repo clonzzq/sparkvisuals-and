@@ -40,11 +40,11 @@ class HudOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val displayManager = getSystemService(DisplayManager::class.java)
+        val displayManager = getSystemService(DISPLAY_SERVICE) as DisplayManager
         val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY)
         overlayContext = createDisplayContext(display)
             .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
-        windowManager = overlayContext.getSystemService(WindowManager::class.java)
+        windowManager = overlayContext.getSystemService(WINDOW_SERVICE) as WindowManager
         showHud()
         updateHudText()
         handler.postDelayed(refreshTask, refreshIntervalMs())
