@@ -1,10 +1,12 @@
 package com.sparkvisuals.client
 
 import android.app.Service
+import android.hardware.display.DisplayManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.view.Display
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -22,6 +24,7 @@ import kotlin.math.sqrt
 
 class HudOverlayService : Service() {
     private lateinit var windowManager: WindowManager
+    private lateinit var overlayContext: android.content.Context
     private var hudView: LinearLayout? = null
     private lateinit var layoutParams: WindowManager.LayoutParams
     private lateinit var info: TextView
@@ -37,31 +40,35 @@ class HudOverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val displayManager = getSystemService(DisplayManager::class.java)
+        val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY)
+        overlayContext = createDisplayContext(display)
+            .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        windowManager = overlayContext.getSystemService(WindowManager::class.java)
         showHud()
         updateHudText()
         handler.postDelayed(refreshTask, refreshIntervalMs())
     }
 
     private fun showHud() {
-        val density = resources.displayMetrics.density
-        val root = LinearLayout(this).apply {
+        val density = overlayContext.resources.displayMetrics.density
+        val root = LinearLayout(overlayContext).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((12*density).toInt(), (9*density).toInt(), (12*density).toInt(), (9*density).toInt())
             setBackgroundColor(Color.argb(225, 12, 12, 15))
         }
-        val title = TextView(this).apply {
+        val title = TextView(overlayContext).apply {
             text = "SPARKVISUALS • EXTERNAL HUD"
             textSize = 12f
             setTextColor(accentColor())
             typeface = Typeface.DEFAULT_BOLD
         }
-        info = TextView(this).apply {
+        info = TextView(overlayContext).apply {
             textSize = 11f
             setTextColor(Color.WHITE)
             setPadding(0, (5*density).toInt(), 0, 0)
         }
-        val close = TextView(this).apply {
+        val close = TextView(overlayContext).apply {
             text = "×  CLOSE HUD"
             textSize = 10f
             setTextColor(accentColor())
@@ -100,8 +107,9 @@ class HudOverlayService : Service() {
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        val maxX = (resources.displayMetrics.widthPixels - root.width).coerceAtLeast(0)
-                        val maxY = (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(0)
+                        val bounds = windowManager.currentWindowMetrics.bounds
+                        val maxX = (bounds.width() - root.width).coerceAtLeast(0)
+                        val maxY = (bounds.height() - root.height).coerceAtLeast(0)
                         layoutParams.x = (startX + (event.rawX - touchX).toInt()).coerceIn(0, maxX)
                         layoutParams.y = (startY + (event.rawY - touchY).toInt()).coerceIn(0, maxY)
                         windowManager.updateViewLayout(root, layoutParams)
@@ -121,8 +129,9 @@ class HudOverlayService : Service() {
         hudView = root
         windowManager.addView(root, layoutParams)
         root.post {
-            val maxX = (resources.displayMetrics.widthPixels - root.width).coerceAtLeast(0)
-            val maxY = (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(0)
+            val bounds = windowManager.currentWindowMetrics.bounds
+            val maxX = (bounds.width() - root.width).coerceAtLeast(0)
+            val maxY = (bounds.height() - root.height).coerceAtLeast(0)
             val boundedX = layoutParams.x.coerceIn(0, maxX)
             val boundedY = layoutParams.y.coerceIn(0, maxY)
             if (boundedX != layoutParams.x || boundedY != layoutParams.y) {
