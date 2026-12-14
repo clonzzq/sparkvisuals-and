@@ -116,9 +116,16 @@ class HudOverlayService : Service() {
                         return true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        val bounds = windowManager.currentWindowMetrics.bounds
+                        val maxX = (bounds.width() - root.width).coerceAtLeast(0)
+                        val maxY = (bounds.height() - root.height).coerceAtLeast(0)
+                        val fx = if (maxX > 0) layoutParams.x.toFloat() / maxX else 0f
+                        val fy = if (maxY > 0) layoutParams.y.toFloat() / maxY else 0f
                         getSharedPreferences("sparkvisuals", MODE_PRIVATE).edit()
                             .putInt("hud_x", layoutParams.x)
                             .putInt("hud_y", layoutParams.y)
+                            .putFloat("hud_x_fraction", fx.coerceIn(0f, 1f))
+                            .putFloat("hud_y_fraction", fy.coerceIn(0f, 1f))
                             .apply()
                         return true
                     }
@@ -132,15 +139,24 @@ class HudOverlayService : Service() {
             val bounds = windowManager.currentWindowMetrics.bounds
             val maxX = (bounds.width() - root.width).coerceAtLeast(0)
             val maxY = (bounds.height() - root.height).coerceAtLeast(0)
-            val boundedX = layoutParams.x.coerceIn(0, maxX)
-            val boundedY = layoutParams.y.coerceIn(0, maxY)
-            if (boundedX != layoutParams.x || boundedY != layoutParams.y) {
-                layoutParams.x = boundedX
-                layoutParams.y = boundedY
-                windowManager.updateViewLayout(root, layoutParams)
-                getSharedPreferences("sparkvisuals", MODE_PRIVATE).edit()
-                    .putInt("hud_x", boundedX).putInt("hud_y", boundedY).apply()
-            }
+            val prefs = getSharedPreferences("sparkvisuals", MODE_PRIVATE)
+            val hasFractions = prefs.contains("hud_x_fraction") && prefs.contains("hud_y_fraction")
+            val boundedX = if (hasFractions) {
+                (prefs.getFloat("hud_x_fraction", 0f).coerceIn(0f, 1f) * maxX).toInt()
+            } else layoutParams.x.coerceIn(0, maxX)
+            val boundedY = if (hasFractions) {
+                (prefs.getFloat("hud_y_fraction", 0f).coerceIn(0f, 1f) * maxY).toInt()
+            } else layoutParams.y.coerceIn(0, maxY)
+            layoutParams.x = boundedX
+            layoutParams.y = boundedY
+            windowManager.updateViewLayout(root, layoutParams)
+            val fx = if (maxX > 0) boundedX.toFloat() / maxX else 0f
+            val fy = if (maxY > 0) boundedY.toFloat() / maxY else 0f
+            prefs.edit()
+                .putInt("hud_x", boundedX).putInt("hud_y", boundedY)
+                .putFloat("hud_x_fraction", fx.coerceIn(0f, 1f))
+                .putFloat("hud_y_fraction", fy.coerceIn(0f, 1f))
+                .apply()
         }
     }
 
