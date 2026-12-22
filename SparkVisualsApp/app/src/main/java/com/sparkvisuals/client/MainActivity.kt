@@ -24,11 +24,23 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        @Suppress("DEPRECATION")
+        window.setDecorFitsSystemWindows(false)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         showHome()
     }
 
     private fun base(title: String, subtitle: String): LinearLayout {
-        val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
+        val outer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+            setOnApplyWindowInsetsListener { view, insets ->
+                val systemBars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                val ime = insets.getInsets(android.view.WindowInsets.Type.ime())
+                view.setPadding(0, systemBars.top, 0, maxOf(systemBars.bottom, ime.bottom))
+                insets
+            }
+        }
         val header = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(24), dp(20), dp(16)) }
         header.addView(label("SPARKVISUALS", 23, fg, true))
         header.addView(label(title.uppercase(), 13, red, true).apply { setPadding(0, dp(6), 0, 0) })
