@@ -44,6 +44,7 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
             setEGLContextClientVersion(2)
             setRenderer(this@RendererActivity)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
+            setOnTouchListener { _, event -> handleDrag(event) }
         }
         val root = FrameLayout(this)
         root.addView(surface, FrameLayout.LayoutParams(-1, -1))
@@ -68,7 +69,7 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         super.onPause()
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    private fun handleDrag(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> { previousX = event.x; previousY = event.y; return true }
             MotionEvent.ACTION_MOVE -> {
@@ -80,8 +81,9 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
                 angleX = (angleX + dy * 0.6f).coerceIn(-85f, 85f)
                 return true
             }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> return true
         }
-        return super.onTouchEvent(event)
+        return false
     }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
