@@ -63,6 +63,7 @@ class MainActivity : Activity() {
         hudStart.setOnClickListener { startHudOverlay() }
         content.addView(section("CLIENT"))
         content.addView(navCard("Visual modules", "No in-game module controls in companion") { showModules() })
+        content.addView(navCard("3D renderer preview", "Procedural GLES scene • independent of Minecraft") { startActivity(Intent(this, RendererActivity::class.java)) })
         content.addView(navCard("Markers", "Saved waypoints and manually entered position") { showMarkers() })
         content.addView(navCard("Settings", "Client theme and local preferences") { showSettings() })
         content.addView(section("STATUS"))
