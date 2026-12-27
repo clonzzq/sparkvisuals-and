@@ -166,14 +166,18 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         GLES20.glUseProgram(program)
         Matrix.setLookAtM(view, 0, 0f, 2.8f, 7f, 0f, 0f, 0f, 0f, 1f, 0f)
+        Matrix.multiplyMM(vp, 0, projection, 0, view, 0)
+
+        // The ground grid belongs to the scene, not to the draggable cube model.
+        GLES20.glUniformMatrix4fv(mvpHandle, 1, false, vp, 0)
+        draw(grid, gridCount, GLES20.GL_LINES)
+
         Matrix.setIdentityM(model, 0)
         Matrix.rotateM(model, 0, angleX, 1f, 0f, 0f)
         Matrix.rotateM(model, 0, angleY, 0f, 1f, 0f)
-        Matrix.multiplyMM(vp, 0, projection, 0, view, 0)
         Matrix.multiplyMM(mvp, 0, vp, 0, model, 0)
         GLES20.glUniformMatrix4fv(mvpHandle, 1, false, mvp, 0)
         draw(cube, cubeCount, GLES20.GL_TRIANGLES)
-        draw(grid, gridCount, GLES20.GL_LINES)
     }
 
     private fun draw(data: FloatBuffer, count: Int, mode: Int) {
