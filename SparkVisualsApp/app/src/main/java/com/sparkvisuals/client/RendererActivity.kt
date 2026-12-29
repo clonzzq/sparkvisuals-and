@@ -91,11 +91,17 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         val vertex = "attribute vec3 aPosition; attribute vec4 aColor; uniform mat4 uMvp; varying vec4 vColor; void main(){ gl_Position=uMvp*vec4(aPosition,1.0); vColor=aColor; }"
         val fragment = "precision mediump float; varying vec4 vColor; void main(){ gl_FragColor=vColor; }"
+        val vertexShader = compile(GLES20.GL_VERTEX_SHADER, vertex)
+        val fragmentShader = compile(GLES20.GL_FRAGMENT_SHADER, fragment)
         program = GLES20.glCreateProgram().also {
-            GLES20.glAttachShader(it, compile(GLES20.GL_VERTEX_SHADER, vertex))
-            GLES20.glAttachShader(it, compile(GLES20.GL_FRAGMENT_SHADER, fragment))
+            GLES20.glAttachShader(it, vertexShader)
+            GLES20.glAttachShader(it, fragmentShader)
             GLES20.glLinkProgram(it)
         }
+        // Shader objects are no longer needed after linking; release them even
+        // when the program fails to link so context recreation stays bounded.
+        GLES20.glDeleteShader(vertexShader)
+        GLES20.glDeleteShader(fragmentShader)
         val status = IntArray(1)
         GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, status, 0)
         if (status[0] == 0) throw IllegalStateException("GLES program link failed: " + GLES20.glGetProgramInfoLog(program))
