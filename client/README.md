@@ -54,9 +54,9 @@ The Gophertunnel alternative was rejected and [PR #11 closed](https://github.com
 
 ## Android renderer direction
 
-A Kotlin Activity using Android `GLSurfaceView` / OpenGL ES 2.0 is the current low-friction renderer proof path, with the Rust core later exposed through JNI. Android requires the GLES context version to be selected before the renderer is installed and the Activity to forward pause/resume.
+The separate `SparkVisualsApp` companion now contains a Kotlin `RendererActivity` using Android `GLSurfaceView` / OpenGL ES 2.0 for a procedural cube-and-grid validation scene. This is an Android graphics preview only: it is not the standalone client's world renderer and is not connected to Rust, Minecraft, or live world data. The standalone client still has no JNI bridge or game Activity. A future native boundary should pass owned mesh-buffer snapshots from Rust to the Android renderer, with explicit buffer lifetime and render-thread rules.
 
-The new CI job proves only that the current Rust core type-checks for `aarch64-linux-android`. It does **not** link an NDK native library, build an APK, create a JNI bridge, or exercise a graphics surface. No game Activity, JNI bridge, GLES renderer, touch controls or standalone APK exists yet.
+The new CI job proves only that the current Rust core type-checks for `aarch64-linux-android`. It does **not** link an NDK native library, build an APK, create a JNI bridge, or exercise a graphics surface. The companion's GLES preview and touch rotation do not change this: no standalone-client game Activity, JNI bridge, world renderer, or standalone client APK exists yet.
 
 See [Android no-pack renderer research](../NO_PACK_ANDROID_RENDERER_RESEARCH_2026-12-02.md).
 
