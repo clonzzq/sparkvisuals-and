@@ -104,7 +104,12 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         GLES20.glDeleteShader(fragmentShader)
         val status = IntArray(1)
         GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) throw IllegalStateException("GLES program link failed: " + GLES20.glGetProgramInfoLog(program))
+        if (status[0] == 0) {
+            val log = GLES20.glGetProgramInfoLog(program)
+            GLES20.glDeleteProgram(program)
+            program = 0
+            throw IllegalStateException("GLES program link failed: " + log)
+        }
         positionHandle = GLES20.glGetAttribLocation(program, "aPosition")
         colorHandle = GLES20.glGetAttribLocation(program, "aColor")
         mvpHandle = GLES20.glGetUniformLocation(program, "uMvp")
@@ -117,7 +122,11 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         GLES20.glCompileShader(shader)
         val status = IntArray(1)
         GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, status, 0)
-        if (status[0] == 0) throw IllegalStateException("GLES shader compile failed: " + GLES20.glGetShaderInfoLog(shader))
+        if (status[0] == 0) {
+            val log = GLES20.glGetShaderInfoLog(shader)
+            GLES20.glDeleteShader(shader)
+            throw IllegalStateException("GLES shader compile failed: " + log)
+        }
         return shader
     }
 
