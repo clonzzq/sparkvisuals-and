@@ -92,12 +92,21 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
         val vertex = "attribute vec3 aPosition; attribute vec4 aColor; uniform mat4 uMvp; varying vec4 vColor; void main(){ gl_Position=uMvp*vec4(aPosition,1.0); vColor=aColor; }"
         val fragment = "precision mediump float; varying vec4 vColor; void main(){ gl_FragColor=vColor; }"
         val vertexShader = compile(GLES20.GL_VERTEX_SHADER, vertex)
-        val fragmentShader = compile(GLES20.GL_FRAGMENT_SHADER, fragment)
-        program = GLES20.glCreateProgram().also {
-            GLES20.glAttachShader(it, vertexShader)
-            GLES20.glAttachShader(it, fragmentShader)
-            GLES20.glLinkProgram(it)
+        val fragmentShader = try {
+            compile(GLES20.GL_FRAGMENT_SHADER, fragment)
+        } catch (failure: Throwable) {
+            GLES20.glDeleteShader(vertexShader)
+            throw failure
         }
+        program = GLES20.glCreateProgram()
+        if (program == 0) {
+            GLES20.glDeleteShader(vertexShader)
+            GLES20.glDeleteShader(fragmentShader)
+            throw IllegalStateException("GLES program allocation failed")
+        }
+        GLES20.glAttachShader(program, vertexShader)
+        GLES20.glAttachShader(program, fragmentShader)
+        GLES20.glLinkProgram(program)
         // Shader objects are no longer needed after linking; release them even
         // when the program fails to link so context recreation stays bounded.
         GLES20.glDeleteShader(vertexShader)
@@ -118,6 +127,7 @@ class RendererActivity : Activity(), GLSurfaceView.Renderer {
 
     private fun compile(type: Int, source: String): Int {
         val shader = GLES20.glCreateShader(type)
+        if (shader == 0) throw IllegalStateException("GLES shader allocation failed")
         GLES20.glShaderSource(shader, source)
         GLES20.glCompileShader(shader)
         val status = IntArray(1)
